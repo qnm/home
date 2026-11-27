@@ -11,18 +11,20 @@ here=$(git rev-parse --show-toplevel 2>/dev/null) || {
   exit 1
 }
 main=$(git worktree list --porcelain | awk 'NR==1 { print $2 }')
+cd "$main" || exit 1
 
+declare -A matched=()
 wanted() {
-  local branch=$1 path=$2 want
+  local branch=$1 path=$2 want hit=1
   shift 2
   [ "$#" -gt 0 ] || return 0
   for want in "$@"; do
-    case "$branch" in *"$want"*) return 0 ;; esac
+    case "$branch" in *"$want"*) matched[$want]=1 hit=0; continue ;; esac
     if [ -n "$path" ]; then
-      case "$path" in *"$want"*) return 0 ;; esac
+      case "$path" in *"$want"*) matched[$want]=1 hit=0 ;; esac
     fi
   done
-  return 1
+  return "$hit"
 }
 
 merged_at() {
@@ -89,7 +91,8 @@ while IFS= read -r line; do
     "branch "*)
       branch=${line#branch refs/heads/}
       has_tree[$branch]=1
-      if [ "$path" = "$main" ] || [ "$path" = "$here" ]; then continue; fi
+      [ "$path" != "$main" ] || continue
+      [ "$path" != "$here" ] || [ "$named" = 1 ] || continue
       wanted "$branch" "$path" "$@" || continue
       if git -C "$path" status --porcelain | grep -qv '\.watchman-cookie-'; then
         report dirty "$branch"
@@ -133,7 +136,10 @@ if [ "$named" = 1 ]; then
         status=1
         continue
         ;;
-      keep) continue ;;
+      keep)
+        report keep "$branch"
+        continue
+        ;;
     esac
     if [ "$dry" = 1 ]; then
       report would-rm "$branch"
@@ -141,6 +147,9 @@ if [ "$named" = 1 ]; then
       report "$verdict" "$branch"
     fi
   done < <(git for-each-ref --format='%(refname:short)' refs/heads/)
+  for want in "$@"; do
+    [ -n "${matched[$want]:-}" ] || { report no-match "$want"; status=1; }
+  done
 fi
 
 git worktree prune

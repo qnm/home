@@ -128,6 +128,25 @@ out=$(run stray)
 expect stray-branch "unused    stray" "$out"
 git -C "$repo" show-ref -q refs/heads/stray && { echo "FAIL stray branch still there"; failed=1; }
 git -C "$repo" show-ref -q refs/heads/stray-open || { echo "FAIL stray-open branch was removed"; failed=1; }
+expect stray-open "keep      stray-open" "$out"
+
+inside() { (cd "$repo/.claude/worktrees/$1" && shift && bash "$script" "$@" 2>&1) || true; }
+
+add named-from-inside
+merge named-from-inside
+out=$(inside named-from-inside named-from-inside)
+expect named-from-inside "removed   named-from-inside" "$out"
+gone named-from-inside || { echo "FAIL named-from-inside still there"; failed=1; }
+
+add swept-from-inside
+merge swept-from-inside
+out=$(inside swept-from-inside)
+kept swept-from-inside || { echo "FAIL a bare run removed the tree it ran from"; failed=1; }
+git -C "$repo" worktree remove --force "$repo/.claude/worktrees/swept-from-inside"
+git -C "$repo" branch -qD swept-from-inside
+
+out=$(run no-such-slug)
+expect no-match "no-match  no-such-slug" "$out"
 
 found() {
   local head state name sha
