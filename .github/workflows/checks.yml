@@ -19,3 +19,4 @@ jobs:
       - run: bash ghop/test.sh
       - run: bash wtclean/test.sh
       - run: bash globguard/test.sh
+      - run: bash heavylock/test.sh
