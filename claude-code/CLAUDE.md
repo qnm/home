@@ -47,6 +47,7 @@ These behaviors are predictable inputs to the framework design. We follow five r
 | Merged worktrees are removed with `! wt-clean <slug>`, never a hand-written `git worktree remove`. | `handoffwrap` Stop hook, `wtclean/test.sh` |
 | `gh` is authed in every shell: `sh` scripts, `bash -c`, Node subprocesses. No `gh()` shim needed. | `ghop` wrapper on PATH, `ghop/test.sh` |
 | A glob in a `--flag=value` Bash argument is quoted (`--include='*.ts'`). The Bash tool runs zsh, which fails on an unquoted one. | `globguard` PreToolUse hook, `globguard/test.sh` |
+| A process that a test, lint or commit command starts in the background never holds the heavy lock. Only the hook's wrapper holds it. | `heavylock` PreToolUse hook, `heavylock/test.sh` |
 
 @~/.claude/pstack-models.md
 @~/Developer/qnm/skills/skill-routing.md

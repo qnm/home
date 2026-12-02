@@ -10,7 +10,7 @@ case "$cmd" in *claude-heavy.lock*) exit 0 ;; esac
 grep -qE "$pattern" <<<"$cmd" || exit 0
 
 flock_bin=$(command -v flock)
-wrapped=$(printf '{ %s -w %s 9 || true\n%s\n} 9>%s' "$flock_bin" "$wait_s" "$cmd" "$lock")
+wrapped=$(printf '{ %s -w %s 9 || true\n{\n%s\n} 9>&-\n} 9>%s' "$flock_bin" "$wait_s" "$cmd" "$lock")
 
 jq -n --argjson in "$(jq '.tool_input' <<<"$input")" --arg c "$wrapped" '{
   hookSpecificOutput: {
