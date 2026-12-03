@@ -3,17 +3,19 @@ let
   heavylock = pkgs.writeShellApplication {
     name = "claude-heavylock";
     runtimeInputs = [
-      pkgs.jq
       pkgs.flock
       pkgs.gnugrep
+      pkgs.coreutils
     ];
-    text = builtins.readFile ./heavylock/heavylock.sh;
+    text = ''
+      functions=${./heavylock/heavylock.sh}
+    ''
+    + builtins.readFile ./heavylock/session-start.sh;
   };
 in
 {
-  programs.claude-code.settings.hooks.PreToolUse = [
+  programs.claude-code.settings.hooks.SessionStart = [
     {
-      matcher = "Bash";
       hooks = [
         {
           type = "command";

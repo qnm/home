@@ -1,20 +1,39 @@
-lock="$HOME/.cache/claude-heavy.lock"
-wait_s=${HEAVYLOCK_WAIT:-300}
-pattern='(^|[^[:alnum:]_-])(eslint|tsc|tsgo|jest|vitest|typecheck|lint|check|test)([^[:alnum:]_-]|$)|git( +-C +[^ ]+)? +commit'
+heavylock_tools='(^|[^[:alnum:]_-])(eslint|tsc|tsgo|jest|vitest|typecheck|lint|check|test)([^[:alnum:]_-]|$)'
+heavylock_commit='^((-C|-c) +[^ ]+ +)*commit( |$)'
 
-input=$(cat)
-cmd=$(jq -r '.tool_input.command // empty' <<<"$input")
+heavylock_run() {
+  {
+    "${heavylock_flock:-flock}" -w "${HEAVYLOCK_WAIT:-300}" 9 || true
+    command "$@" 9>&-
+  } 9>"$HOME/.cache/claude-heavy.lock"
+}
 
-[ -z "$cmd" ] && exit 0
-case "$cmd" in *claude-heavy.lock*) exit 0 ;; esac
-grep -qE "$pattern" <<<"$cmd" || exit 0
+heavylock_tool() {
+  if [[ "$*" =~ $heavylock_tools ]]; then
+    heavylock_run "$@"
+  else
+    command "$@"
+  fi
+}
 
-flock_bin=$(command -v flock)
-wrapped=$(printf '{ %s -w %s 9 || true\n{\n%s\n} 9>&-\n} 9>%s' "$flock_bin" "$wait_s" "$cmd" "$lock")
+git() {
+  if [[ "$*" =~ $heavylock_commit ]]; then
+    heavylock_run git "$@"
+  else
+    command git "$@"
+  fi
+}
 
-jq -n --argjson in "$(jq '.tool_input' <<<"$input")" --arg c "$wrapped" '{
-  hookSpecificOutput: {
-    hookEventName: "PreToolUse",
-    updatedInput: ($in + { command: $c, timeout: 600000 })
-  }
-}'
+eslint() { heavylock_tool eslint "$@"; }
+tsc() { heavylock_tool tsc "$@"; }
+tsgo() { heavylock_tool tsgo "$@"; }
+jest() { heavylock_tool jest "$@"; }
+vitest() { heavylock_tool vitest "$@"; }
+pnpm() { heavylock_tool pnpm "$@"; }
+npm() { heavylock_tool npm "$@"; }
+npx() { heavylock_tool npx "$@"; }
+yarn() { heavylock_tool yarn "$@"; }
+bun() { heavylock_tool bun "$@"; }
+bunx() { heavylock_tool bunx "$@"; }
+fnm() { heavylock_tool fnm "$@"; }
+make() { heavylock_tool make "$@"; }
