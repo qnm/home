@@ -6,16 +6,20 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 failed=0
 
-mkdir -p "$tmp/ok" "$tmp/fail" "$tmp/empty"
-printf '#!/bin/sh\necho "github_pat_abc"\n' >"$tmp/ok/op"
+home="$tmp/home"
+mkdir -p "$tmp/ok" "$tmp/fail" "$tmp/empty" "$home/Developer/amberelectric/repo" "$home/Developer/qnm/repo"
+printf '#!/bin/sh\necho "tok:$2"\n' >"$tmp/ok/op"
 printf '#!/bin/sh\nexit 1\n' >"$tmp/fail/op"
 printf '#!/bin/sh\necho ""\n' >"$tmp/empty/op"
 chmod +x "$tmp"/*/op
 
+work_dir="$home/Developer/amberelectric/repo"
+personal_dir="$home/Developer/qnm/repo"
+
 run() {
-  local bin=$1 envfile=$2
-  shift 2
-  env -i PATH="$tmp/$bin:/usr/bin:/bin" CLAUDE_ENV_FILE="$envfile" "$@" bash "$script" 2>&1
+  local bin=$1 envfile=$2 dir=$3
+  shift 3
+  (cd "$dir" && env -i HOME="$home" PATH="$tmp/$bin:/usr/bin:/bin" CLAUDE_ENV_FILE="$envfile" "$@" bash "$script" 2>&1)
 }
 
 expect() {
@@ -26,26 +30,35 @@ expect() {
 }
 
 f="$tmp/env1"
-run ok "$f" >/dev/null
-expect writes-token "export GH_TOKEN=github_pat_abc" "$(cat "$f")"
-
-run ok "$f" >/dev/null
-expect second-run-does-not-duplicate "1" "$(grep -c GH_TOKEN "$f")"
+run ok "$f" "$work_dir" >/dev/null
+expect work-dir-reads-work-item "export GH_TOKEN=tok:op://Employee/github-read-mostly-pat-token/credential" "$(sed 's/\\//g' "$f")"
 
 f="$tmp/env2"
-run ok "$f" GH_TOKEN=already >/dev/null
-expect keeps-existing-token "no file" "$([ -e "$f" ] && echo file || echo 'no file')"
+run ok "$f" "$personal_dir" >/dev/null
+expect other-dir-reads-personal-item "export GH_TOKEN=tok:op://Employee/gh pat/token" "$(sed 's/\\//g' "$f")"
+
+run ok "$f" "$personal_dir" >/dev/null
+expect second-run-does-not-duplicate "1" "$(grep -c GH_TOKEN "$f")"
+
+f="$tmp/env2b"
+mkdir -p "$tmp/home2/x"
+(cd "$tmp/home2/x" && env -i HOME="$tmp/home2" PATH="$tmp/ok:/usr/bin:/bin" CLAUDE_ENV_FILE="$f" bash "$script") >/dev/null
+expect missing-work-dir-reads-personal-item "export GH_TOKEN=tok:op://Employee/gh pat/token" "$(sed 's/\\//g' "$f")"
 
 f="$tmp/env3"
-out=$(run fail "$f")
+run ok "$f" "$work_dir" GH_TOKEN=already >/dev/null
+expect keeps-existing-token "no file" "$([ -e "$f" ] && echo file || echo 'no file')"
+
+f="$tmp/env4"
+out=$(run fail "$f" "$work_dir")
 expect op-failure-warns "ghtoken: could not read op://Employee/github-read-mostly-pat-token/credential, gh falls back to the 1Password plugin" "$out"
 expect op-failure-writes-nothing "no file" "$([ -e "$f" ] && echo file || echo 'no file')"
 
-f="$tmp/env4"
-run empty "$f" >/dev/null
+f="$tmp/env5"
+run empty "$f" "$personal_dir" >/dev/null
 expect empty-token-writes-nothing "no file" "$([ -e "$f" ] && echo file || echo 'no file')"
 
-out=$(env -i PATH="$tmp/ok:/usr/bin:/bin" bash "$script" 2>&1)
+out=$(cd "$work_dir" && env -i HOME="$home" PATH="$tmp/ok:/usr/bin:/bin" bash "$script" 2>&1)
 expect no-env-file-is-a-noop "" "$out"
 
 [ "$failed" = 0 ] && echo "ghtoken: all tests pass"
