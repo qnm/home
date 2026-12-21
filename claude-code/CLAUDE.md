@@ -32,3 +32,10 @@ Contributors arrive with a narrow prompt, a few nearby files and no complete mod
 
 @~/.claude/pstack-models.md
 @~/Developer/qnm/skills/skill-routing.md
+
+## Codex memory
+
+The vault is /Users/qnm/Developer/qnm/codex. Its rules are in SCHEMA.md there.
+When we decide something or learn something worth keeping, save it right away as an inbox note, named with today's date and a short title.
+Write what happened and where it came from. Never save passwords or keys.
+Before a big job, read the vault's index.md and open the notes that match what we are about to do.
