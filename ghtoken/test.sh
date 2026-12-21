@@ -19,7 +19,7 @@ personal_dir="$home/Developer/qnm/repo"
 run() {
   local bin=$1 envfile=$2 dir=$3
   shift 3
-  (cd "$dir" && env -i HOME="$home" PATH="$tmp/$bin:/usr/bin:/bin" CLAUDE_ENV_FILE="$envfile" "$@" bash "$script" 2>&1)
+  (cd "$dir" && env -i HOME="$home" PATH="$tmp/$bin:/usr/bin:/bin" CLAUDE_ENV_FILE="$envfile" GHTOKEN_WORK_ORG=amberelectric "$@" bash "$script" 2>&1)
 }
 
 expect() {
@@ -42,8 +42,12 @@ expect second-run-does-not-duplicate "1" "$(grep -c GH_TOKEN "$f")"
 
 f="$tmp/env2b"
 mkdir -p "$tmp/home2/x"
-(cd "$tmp/home2/x" && env -i HOME="$tmp/home2" PATH="$tmp/ok:/usr/bin:/bin" CLAUDE_ENV_FILE="$f" bash "$script") >/dev/null
+(cd "$tmp/home2/x" && env -i HOME="$tmp/home2" GHTOKEN_WORK_ORG=amberelectric PATH="$tmp/ok:/usr/bin:/bin" CLAUDE_ENV_FILE="$f" bash "$script") >/dev/null
 expect missing-work-dir-reads-personal-item "export GH_TOKEN=tok:op://Employee/gh pat/token" "$(sed 's/\\//g' "$f")"
+
+f="$tmp/env2c"
+(cd "$work_dir" && env -i HOME="$home" PATH="$tmp/ok:/usr/bin:/bin" CLAUDE_ENV_FILE="$f" bash "$script") >/dev/null
+expect unset-org-reads-personal-item "export GH_TOKEN=tok:op://Employee/gh pat/token" "$(sed 's/\\//g' "$f")"
 
 f="$tmp/env3"
 run ok "$f" "$work_dir" GH_TOKEN=already >/dev/null
@@ -58,7 +62,7 @@ f="$tmp/env5"
 run empty "$f" "$personal_dir" >/dev/null
 expect empty-token-writes-nothing "no file" "$([ -e "$f" ] && echo file || echo 'no file')"
 
-out=$(cd "$work_dir" && env -i HOME="$home" PATH="$tmp/ok:/usr/bin:/bin" bash "$script" 2>&1)
+out=$(cd "$work_dir" && env -i HOME="$home" GHTOKEN_WORK_ORG=amberelectric PATH="$tmp/ok:/usr/bin:/bin" bash "$script" 2>&1)
 expect no-env-file-is-a-noop "" "$out"
 
 [ "$failed" = 0 ] && echo "ghtoken: all tests pass"

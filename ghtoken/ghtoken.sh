@@ -8,7 +8,10 @@ if [ -f "$CLAUDE_ENV_FILE" ] && grep -q '^export GH_TOKEN=' "$CLAUDE_ENV_FILE"; 
 fi
 
 ref=$personal_ref
-work_root=$(realpath "$HOME/Developer/amberelectric" 2>/dev/null) || work_root=
+work_root=
+if [ -n "${GHTOKEN_WORK_ORG:-}" ]; then
+  work_root=$(realpath "$HOME/Developer/$GHTOKEN_WORK_ORG" 2>/dev/null) || work_root=
+fi
 if [ -n "$work_root" ]; then
   case "$(realpath .)/" in
     "$work_root"/*) ref=$work_ref ;;

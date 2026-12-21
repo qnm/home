@@ -1,6 +1,7 @@
 { pkgs, ... }:
 
 let
+  workOrg = import ./workorg.nix;
   androidPath = "$HOME/Library/Android/sdk";
 in
 {
@@ -60,9 +61,9 @@ in
 
   programs.git.includes = [
     {
-      condition = "gitdir:~/Developer/amberelectric/";
+      condition = "gitdir:~/Developer/${workOrg}/";
       contents = {
-        url."git@github.com:amberelectric/".insteadOf = "https://github.com/amberelectric/";
+        url."git@github.com:${workOrg}/".insteadOf = "https://github.com/${workOrg}/";
         core.sshCommand = "ssh -o IdentitiesOnly=yes -i ~/.ssh/github-amber.pub";
       };
     }
