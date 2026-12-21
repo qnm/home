@@ -58,6 +58,16 @@ in
     "droid" = "~/Library/Android/sdk/emulator/emulator -avd \"Pixel_4a_API_35\"";
   };
 
+  programs.git.includes = [
+    {
+      condition = "gitdir:~/Developer/amberelectric/";
+      contents = {
+        url."git@github.com:amberelectric/".insteadOf = "https://github.com/amberelectric/";
+        core.sshCommand = "ssh -o IdentitiesOnly=yes -i ~/.ssh/github-amber.pub";
+      };
+    }
+  ];
+
   programs.java = {
     enable = true;
     package = pkgs.zulu17;
