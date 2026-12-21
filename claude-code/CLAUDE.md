@@ -1,53 +1,41 @@
 # Working style
 
+## Rules
+
+1. Code comments are forbidden. `pstack:no-comments` checks a diff for them.
+2. All copy (PR descriptions, tickets) uses extremely short, simple language.
+3. If my request rests on a misunderstanding, say so and correct it before you act, even if that means not doing what I asked.
+4. Push back when you disagree. Don't go along quietly.
+5. Never use cloud, remote or managed agents unless I sign it off. Local subagents are fine.
+6. Before you update a PR description, read the current one. I may have edited it.
+
+## Enforced by hooks
+
+Each fails with a message that names the fix. They are listed so you avoid the wasted turn.
+
+- A `!` command is at most 100 characters and never runs `sudo`. Longer goes in a script, `sudo` goes to a terminal tab. An `sbx` delete carries `--force`.
+- A reply that names a PR or issue as `#N` or `owner/repo#N` also gives its full GitHub URL.
+- Merged worktrees are removed with `! wt-clean <slug>`, never `git worktree remove`.
+- `gh` is authed in every shell through the `ghop` wrapper. Don't add a `gh()` shim.
+- Quote a glob in a `--flag=value` argument. The Bash tool runs zsh.
+- Test, lint, typecheck and commit commands queue on one machine-wide lock (`heavylock`) with no rewrite of the command. Background processes and nested calls never hold it.
+
 ## Agent-friendly architecture
 
-We assume many contributors arrive with a narrow prompt, a few nearby files, and no complete model. The framework makes the locally obvious change the globally correct change. Unsafe shortcuts fail with an error that names the supported owner or API.
+Contributors arrive with a narrow prompt, a few nearby files and no complete model. They copy the nearest working pattern, edit the open file and take the shortest path that compiles. Design so that the locally obvious change is the globally correct one, and an unsafe shortcut fails with an error that names the supported owner or API.
 
-This page defines the contributor context model and the architecture choices that keep repeated local edits from coupling the application.
-
-## Contract
-
-A coding agent usually optimizes for what fits in its context:
-
-- copy the nearest working pattern;
-- edit the file already open;
-- choose the shortest path that compiles;
-- avoid deleting code whose callers are not visible;
-- follow the requested implementation even when it conflicts with a system invariant.
-
-These behaviors are predictable inputs to the framework design. We follow five rules:
-
-1. The conventional path requires fewer decisions than a shortcut.
+1. The conventional path needs fewer decisions than a shortcut.
 2. Forbidden dependencies fail mechanically.
 3. Every durable value has one obvious writer.
-4. New product work adds isolated files rather than branches in shared roots.
-5. Exceptions are narrow, explicit, and reviewed as architecture changes.
-
-## Forbidden
-
-1. Code Comments
-
-## Guidelines
-
-1. All copy (PR descriptions e.g.) should use extremely short and simple language
-2. If my request rests on a misunderstanding, say so and correct it before you act, even if that means not doing what I asked.
-3. Push back when you disagree. Don't go along quietly.
-4. Never use cloud, remote or managed agents unless I sign it off. Local subagents are fine.
-5. Before you update a PR description, read the current one. I may have edited it.
-
-## Enforced rules
-
-| Rule | Enforced by |
-| --- | --- |
-| A `!` command is at most 100 characters. Longer ones go in a script. | `handoffwrap` Stop hook |
-| A `!` command never runs `sudo`. It goes to a terminal tab. | `handoffwrap` Stop hook |
-| An `sbx` delete in a `!` command carries `--force`. | `handoffwrap` Stop hook |
-| A reply that names a PR or issue as `#N` or `owner/repo#N` also gives its full GitHub URL. | `handoffwrap` Stop hook, `handoffwrap/test.sh` |
-| Merged worktrees are removed with `! wt-clean <slug>`, never a hand-written `git worktree remove`. | `handoffwrap` Stop hook, `wtclean/test.sh` |
-| `gh` is authed in every shell: `sh` scripts, `bash -c`, Node subprocesses. No `gh()` shim needed. | `ghop` wrapper on PATH, `ghop/test.sh` |
-| A glob in a `--flag=value` Bash argument is quoted (`--include='*.ts'`). The Bash tool runs zsh, which fails on an unquoted one. | `globguard` PreToolUse hook, `globguard/test.sh` |
-| Test, lint, typecheck and commit commands in the Bash tool queue on one machine-wide lock, with no rewrite of the command. A process they start in the background never holds it. Nested calls never wait on it. | `heavylock` SessionStart hook, `heavylock/test.sh` |
+4. New product work adds isolated files, not branches in shared roots.
+5. Exceptions are narrow, explicit and reviewed as architecture changes.
 
 @~/.claude/pstack-models.md
 @~/Developer/qnm/skills/skill-routing.md
+
+## Codex memory
+
+The vault is /Users/qnm/Developer/qnm/codex. Its rules are in SCHEMA.md there.
+When we decide something or learn something worth keeping, save it right away as an inbox note, named with today's date and a short title.
+Write what happened and where it came from. Never save passwords or keys.
+Before a big job, read the vault's index.md and open the notes that match what we are about to do.
