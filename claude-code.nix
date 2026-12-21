@@ -16,8 +16,6 @@ in
 
     settings = {
       enabledPlugins = {
-        "clangd-lsp@claude-plugins-official" = true;
-        "amplitude@claude-plugins-official" = true;
         "growth-skills@growth-skills" = true;
         "pstack@pstack-claude" = true;
       };
@@ -36,14 +34,30 @@ in
         };
       };
       disableWorkflows = true;
-      cleanupPeriodDays = 365;
+      cleanupPeriodDays = 60;
       permissions.deny = [
         "CronCreate"
         "CronDelete"
         "CronList"
+        "Bash(git clean *)"
+        "Bash(git restore *)"
+        "Bash(git checkout -- *)"
+        "Bash(git reset --hard *)"
+        "Bash(git stash)"
+        "Bash(git stash push *)"
+        "Bash(git stash pop *)"
+        "Bash(git stash apply *)"
+        "Bash(git worktree remove *)"
+        "Bash(pnpm store prune*)"
+        "Bash(snow *)"
+        "Bash(snowsql *)"
+        "Read(**/.env)"
+        "Read(**/.env.*)"
+        "Read(~/.ssh/**)"
+        "Read(~/.aws/**)"
+        "Read(~/.config/op/**)"
       ];
       env = {
-        CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS = "1";
         CLAUDE_CODE_SUBAGENT_MODEL = "sonnet";
         CLAUDE_CODE_AUTO_COMPACT_WINDOW = "400000";
         DISABLE_TELEMETRY = "1";
@@ -57,6 +71,8 @@ in
       };
       sandbox = {
         enabled = true;
+        allowUnsandboxedCommands = false;
+        failIfUnavailable = true;
         excludedCommands = [
           "op *"
           "gh *"
