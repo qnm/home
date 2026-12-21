@@ -26,6 +26,7 @@ in
     ./replysign.nix
     ./handoffwrap.nix
     ./ghop.nix
+    ./ghtoken.nix
     ./colima.nix
     ./rex.nix
     ./hunk.nix
