@@ -38,7 +38,7 @@ expect keeps-existing-token "no file" "$([ -e "$f" ] && echo file || echo 'no fi
 
 f="$tmp/env3"
 out=$(run fail "$f")
-expect op-failure-warns "ghtoken: could not read op://Employee/amber-read-mostly-pat-token/credential, gh falls back to the 1Password plugin" "$out"
+expect op-failure-warns "ghtoken: could not read op://Employee/github-read-mostly-pat-token/credential, gh falls back to the 1Password plugin" "$out"
 expect op-failure-writes-nothing "no file" "$([ -e "$f" ] && echo file || echo 'no file')"
 
 f="$tmp/env4"

@@ -1,4 +1,4 @@
-ref="${GHTOKEN_OP_REF:-op://Employee/amber-read-mostly-pat-token/credential}"
+ref="${GHTOKEN_OP_REF:-op://Employee/github-read-mostly-pat-token/credential}"
 
 [ -n "${CLAUDE_ENV_FILE:-}" ] || exit 0
 [ -n "${GH_TOKEN:-}${GITHUB_TOKEN:-}" ] && exit 0
