@@ -17,6 +17,7 @@ Each fails with a message that names the fix. They are listed so you avoid the w
 - A reply that names a PR or issue as `#N` or `owner/repo#N` also gives its full GitHub URL.
 - Merged worktrees are removed with `! wt-clean <slug>`, never `git worktree remove`.
 - `gh` is authed in every shell through the `ghop` wrapper. Don't add a `gh()` shim.
+- Run `git push` and `gh` bare, with the command as the first word. A `cd`, pipe or chain in front puts them back in the sandbox. Try bare once before any handoff.
 - Quote a glob in a `--flag=value` argument. The Bash tool runs zsh.
 - Test, lint, typecheck and commit commands queue on one machine-wide lock (`heavylock`) with no rewrite of the command. Background processes and nested calls never hold it.
 
