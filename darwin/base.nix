@@ -64,6 +64,7 @@
       # build is still broken on macOS (pnpm/DTS EBADF)
       "yt-dlp"
       "deepanshumishraa/tap/leaf"
+      "ampcode/tap/ampcode"
     ];
 
     # Update these applicatons manually.
@@ -80,15 +81,18 @@
       "zed"
       "openlogi"
       "bysiber/cleardisk/cleardisk"
+      "amp-app"
     ];
 
     taps = [
+      "ampcode/tap"
       "bysiber/cleardisk"
       "deepanshumishraa/tap"
     ];
 
     # trusted: true is not supported until nix-darwin 26.11+, use extraConfig for now
     extraConfig = ''
+      tap "ampcode/tap", trusted: true
       tap "bysiber/cleardisk", trusted: true
       tap "deepanshumishraa/tap", trusted: true
     '';
