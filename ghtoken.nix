@@ -1,5 +1,6 @@
 { pkgs, ... }:
 let
+  workOrg = import ./workorg.nix;
   ghtoken = pkgs.writeShellApplication {
     name = "claude-ghtoken";
     runtimeInputs = [
@@ -15,7 +16,7 @@ in
       hooks = [
         {
           type = "command";
-          command = "${ghtoken}/bin/claude-ghtoken";
+          command = "GHTOKEN_WORK_ORG=${workOrg} ${ghtoken}/bin/claude-ghtoken";
         }
       ];
     }
