@@ -81,6 +81,7 @@
       "zed"
       "openlogi"
       "bysiber/cleardisk/cleardisk"
+      "amp-app"
     ];
 
     taps = [
