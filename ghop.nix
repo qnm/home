@@ -17,7 +17,7 @@ let
   };
 in
 {
-  programs._1password-shell-plugins.plugins = [ gh ];
+  programs._1password-shell-plugins.plugins = lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) [ gh ];
   programs.gh.package = gh;
 
   # The "Integrate with 1Password CLI" toggle that the `gh-op` wrapper depends
