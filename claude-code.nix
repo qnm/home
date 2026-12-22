@@ -76,6 +76,8 @@ in
         excludedCommands = [
           "op *"
           "gh *"
+          "git push"
+          "git push *"
         ];
         network = {
           allowMachLookup = [ "com.apple.trustd.agent" ];
