@@ -5,6 +5,7 @@
   ...
 }:
 let
+  workOrg = import ./workorg.nix;
   settingsPath = "${config.programs.claude-code.configDir}/settings.json";
   declared = config.home.file.${settingsPath}.source;
 in
@@ -79,6 +80,11 @@ in
           "git push"
           "git push *"
         ];
+        filesystem = {
+          allowWrite = [
+            "~/Developer/${workOrg}"
+          ];
+        };
         network = {
           allowMachLookup = [ "com.apple.trustd.agent" ];
         };

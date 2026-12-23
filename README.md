@@ -98,6 +98,26 @@ discard them.
 A submodule with uncaptured edits is reported and left alone rather than being
 reset, and a repo that cannot be fetched warns instead of failing the rebuild.
 
+## GitHub tokens for Claude Code
+
+On macOS, the session-start hook in [ghtoken/ghtoken.sh](ghtoken/ghtoken.sh)
+reads `GH_TOKEN` from the login Keychain. It asks 1Password only when the
+Keychain has no token. The Keychain holds a copy, so when you rotate a token in
+1Password, update the Keychain too. Until you do, the hook keeps using the old
+token.
+
+Run the command for the token you rotated, and paste the new token when it
+prompts:
+
+```
+security add-generic-password -U -a "$USER" -s claude-gh-token -w
+security add-generic-password -U -a "$USER" -s claude-gh-token-work -w
+```
+
+`claude-gh-token` is the personal token. `claude-gh-token-work` is the token for
+repos in the work folder. Then start a new Claude session, because open sessions
+keep the token they started with.
+
 ## Git hooks
 
 The `nixfmt` job in [.github/workflows/checks.yml](.github/workflows/checks.yml)
