@@ -98,6 +98,28 @@ discard them.
 A submodule with uncaptured edits is reported and left alone rather than being
 reset, and a repo that cannot be fetched warns instead of failing the rebuild.
 
+## Work org
+
+The name of the GitHub org for work repos is not in this repository. The work
+folder is `~/Developer/<org>`, and the git config, the Claude Code settings and
+the token hook all look the org up with `workorg`.
+
+Add it once on each machine, before the first switch, replacing `<org>`.
+
+On macOS:
+
+```
+security add-generic-password -U -a "$USER" -s claude-gh-work-org -w <org>
+```
+
+On Linux:
+
+```
+mkdir -p ~/.config && echo <org> > ~/.config/work-org
+```
+
+After you change it, switch again.
+
 ## GitHub tokens for Claude Code
 
 On macOS, the session-start hook in [ghtoken/ghtoken.sh](ghtoken/ghtoken.sh)
