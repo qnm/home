@@ -5,7 +5,7 @@
   ...
 }:
 let
-  workOrg = import ./workorg.nix;
+  workorg = pkgs.callPackage ./workorg.nix { };
   settingsPath = "${config.programs.claude-code.configDir}/settings.json";
   declared = config.home.file.${settingsPath}.source;
 in
@@ -25,12 +25,6 @@ in
           source = {
             source = "github";
             repo = "michael-denyer/pstack-claude";
-          };
-        };
-        growth-skills = {
-          source = {
-            source = "github";
-            repo = "amberelectric/growth-skills";
           };
         };
       };
@@ -80,11 +74,6 @@ in
           "git push"
           "git push *"
         ];
-        filesystem = {
-          allowWrite = [
-            "~/Developer/${workOrg}"
-          ];
-        };
         network = {
           allowMachLookup = [ "com.apple.trustd.agent" ];
         };
@@ -106,11 +95,17 @@ in
     base=$(${pkgs.coreutils}/bin/mktemp)
     if [ -f "$target" ] && [ ! -L "$target" ]; then cat "$target" >"$base"; else echo '{}' >"$base"; fi
     [ -f "$previous" ] || echo '{}' >"$previous"
+    # If the lookup fails, keep the org from last time, so a locked Keychain
+    # does not remove the settings that name it.
+    org=$(${lib.getExe workorg}) || org=$(${lib.getExe pkgs.jq} -r '.extraKnownMarketplaces."growth-skills".source.repo // "" | split("/")[0] // ""' "$previous")
+    [ -n "$org" ] || echo "workorg: no work org found, leaving it out of the Claude settings" >&2
+    full=$(${pkgs.coreutils}/bin/mktemp)
+    ${lib.getExe pkgs.jq} --arg org "$org" -f ${./claude-code/add-work-org.jq} ${declared} >"$full"
     merged=$(${pkgs.coreutils}/bin/mktemp)
-    ${lib.getExe pkgs.jq} -s -f ${./claude-code/merge-settings.jq} "$base" "$previous" ${declared} >"$merged"
+    ${lib.getExe pkgs.jq} -s -f ${./claude-code/merge-settings.jq} "$base" "$previous" "$full" >"$merged"
     run install -m 600 "$merged" "$target.tmp"
     run mv -f "$target.tmp" "$target"
-    run install -m 600 ${declared} "$previous"
-    rm -f "$base" "$merged"
+    run install -m 600 "$full" "$previous"
+    rm -f "$base" "$full" "$merged"
   '';
 }

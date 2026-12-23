@@ -2,27 +2,33 @@
 set -euo pipefail
 
 script="$(cd "$(dirname "$0")" && pwd)/ghtoken.sh"
+workorg_script="$(cd "$(dirname "$0")/.." && pwd)/workorg/workorg.sh"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 failed=0
 
 home="$tmp/home"
-mkdir -p "$tmp/ok" "$tmp/fail" "$tmp/empty" "$tmp/hang" "$tmp/tools" "$home/Developer/amberelectric/repo" "$home/Developer/qnm/repo"
+mkdir -p "$tmp/ok" "$tmp/fail" "$tmp/empty" "$tmp/hang" "$tmp/tools" "$home/Developer/acme/repo" "$home/Developer/qnm/repo"
 printf '#!/bin/sh\necho "tok:$2"\n' >"$tmp/ok/op"
 printf '#!/bin/sh\nexit 1\n' >"$tmp/fail/op"
 printf '#!/bin/sh\necho ""\n' >"$tmp/empty/op"
 printf '#!/bin/sh\ntouch "%s"\nexec sleep 30\n' "$tmp/op-ran" >"$tmp/hang/op"
-printf '#!/bin/sh\ncase "$*" in\n"find-generic-password -s claude-gh-token -w") echo keychain-tok ;;\n"find-generic-password -s claude-gh-token-work -w") echo keychain-work-tok ;;\n*) exit 44 ;;\nesac\n' >"$tmp/tools/security"
+printf '#!/bin/sh\ncase "$*" in\n"find-generic-password -s claude-gh-work-org -w") echo acme ;;\n"find-generic-password -s claude-gh-token -w") echo keychain-tok ;;\n"find-generic-password -s claude-gh-token-work -w") echo keychain-work-tok ;;\n*) exit 44 ;;\nesac\n' >"$tmp/tools/security"
 chmod +x "$tmp"/*/op "$tmp/tools/security"
 ln -s "$(command -v timeout)" "$tmp/tools/timeout"
+printf '#!/bin/sh\nexec bash -euo pipefail "%s"\n' "$workorg_script" >"$tmp/tools/workorg"
+chmod +x "$tmp/tools/workorg"
+mkdir -p "$home/.config" "$tmp/home2/.config"
+echo acme >"$home/.config/work-org"
+echo acme >"$tmp/home2/.config/work-org"
 
-work_dir="$home/Developer/amberelectric/repo"
+work_dir="$home/Developer/acme/repo"
 personal_dir="$home/Developer/qnm/repo"
 
 run() {
   local bin=$1 envfile=$2 dir=$3
   shift 3
-  (cd "$dir" && env -i HOME="$home" PATH="$tmp/$bin:$tmp/tools:/usr/bin:/bin" CLAUDE_ENV_FILE="$envfile" GHTOKEN_WORK_ORG=amberelectric GHTOKEN_SECURITY=/usr/bin/false "$@" bash "$script" 2>&1)
+  (cd "$dir" && env -i HOME="$home" PATH="$tmp/$bin:$tmp/tools:/usr/bin:/bin" CLAUDE_ENV_FILE="$envfile" WORKORG_SECURITY=/usr/bin/false GHTOKEN_SECURITY=/usr/bin/false "$@" bash "$script" 2>&1)
 }
 
 expect() {
@@ -45,11 +51,11 @@ expect second-run-does-not-duplicate "1" "$(grep -c GH_TOKEN "$f")"
 
 f="$tmp/env2b"
 mkdir -p "$tmp/home2/x"
-(cd "$tmp/home2/x" && env -i HOME="$tmp/home2" GHTOKEN_WORK_ORG=amberelectric PATH="$tmp/ok:$tmp/tools:/usr/bin:/bin" CLAUDE_ENV_FILE="$f" bash "$script") >/dev/null
+(cd "$tmp/home2/x" && env -i HOME="$tmp/home2" WORKORG_SECURITY=/usr/bin/false PATH="$tmp/ok:$tmp/tools:/usr/bin:/bin" CLAUDE_ENV_FILE="$f" bash "$script") >/dev/null
 expect missing-work-dir-reads-personal-item "export GH_TOKEN=tok:op://Employee/gh pat/token" "$(sed 's/\\//g' "$f")"
 
 f="$tmp/env2c"
-(cd "$work_dir" && env -i HOME="$home" PATH="$tmp/ok:$tmp/tools:/usr/bin:/bin" CLAUDE_ENV_FILE="$f" bash "$script") >/dev/null
+(cd "$work_dir" && env -i HOME="$home" XDG_CONFIG_HOME="$tmp/noconfig" WORKORG_SECURITY=/usr/bin/false PATH="$tmp/ok:$tmp/tools:/usr/bin:/bin" CLAUDE_ENV_FILE="$f" bash "$script") >/dev/null
 expect unset-org-reads-personal-item "export GH_TOKEN=tok:op://Employee/gh pat/token" "$(sed 's/\\//g' "$f")"
 
 keychain="$tmp/tools/security"
@@ -82,20 +88,41 @@ f="$tmp/env5"
 run empty "$f" "$personal_dir" >/dev/null
 expect empty-token-writes-nothing "no file" "$([ -e "$f" ] && echo file || echo 'no file')"
 
-out=$(cd "$work_dir" && env -i HOME="$home" GHTOKEN_WORK_ORG=amberelectric PATH="$tmp/ok:/usr/bin:/bin" bash "$script" 2>&1)
+out=$(cd "$work_dir" && env -i HOME="$home" PATH="$tmp/ok:/usr/bin:/bin" bash "$script" 2>&1)
 expect no-env-file-is-a-noop "" "$out"
 
+rewrites() {
+  grep -cE "$1" "$(sed -n 's/^export GIT_CONFIG_SYSTEM=//p' "$2")"
+}
+
 f="$tmp/env6"
-run ok "$f" "$work_dir" GHTOKEN_GIT_FETCH_PUSH=/fp GHTOKEN_GIT_FETCH_ONLY=/fo >/dev/null
-expect work-dir-only-fetches-over-https "export GIT_CONFIG_SYSTEM=/fo" "$(grep GIT_CONFIG "$f")"
+run ok "$f" "$work_dir" GHTOKEN_SYSTEM_GITCONFIG=/dev/null >/dev/null
+cfg=$(sed -n 's/^export GIT_CONFIG_SYSTEM=//p' "$f")
+git init -q "$tmp/remotes"
+for url in https://github.com/acme/x git@github.com:acme/x; do
+  git -C "$tmp/remotes" config remote.origin.url "$url"
+  got() { HOME="$home" GIT_CONFIG_SYSTEM="$cfg" git -C "$tmp/remotes" remote get-url "$@" origin; }
+  expect "work-dir-fetches-over-https $url" "https://github.com/acme/x" "$(got)"
+  expect "work-dir-pushes-over-ssh $url" "git@github.com:acme/x" "$(got --push)"
+done
 
 f="$tmp/env7"
-run ok "$f" "$personal_dir" GHTOKEN_GIT_FETCH_PUSH=/fp GHTOKEN_GIT_FETCH_ONLY=/fo >/dev/null
-expect other-dir-fetches-and-pushes-over-https "export GIT_CONFIG_SYSTEM=/fp" "$(grep GIT_CONFIG "$f")"
+run ok "$f" "$personal_dir" GHTOKEN_SYSTEM_GITCONFIG=/dev/null >/dev/null
+expect other-dir-fetches-and-pushes-over-https "0" "$(rewrites pushInsteadOf "$f")"
 
 f="$tmp/env8"
-run fail "$f" "$personal_dir" GHTOKEN_GIT_FETCH_PUSH=/fp GHTOKEN_GIT_FETCH_ONLY=/fo >/dev/null
+run fail "$f" "$personal_dir" GHTOKEN_SYSTEM_GITCONFIG=/dev/null >/dev/null
 expect no-token-keeps-ssh "no file" "$([ -e "$f" ] && echo file || echo 'no file')"
+
+f="$tmp/env12"
+run hang "$f" "$work_dir" XDG_CONFIG_HOME="$tmp/noconfig" WORKORG_SECURITY="$keychain" GHTOKEN_SECURITY="$keychain" GHTOKEN_SYSTEM_GITCONFIG=/dev/null >/dev/null
+expect org-comes-from-keychain "export GH_TOKEN=keychain-work-tok" "$(grep GH_TOKEN "$f")"
+expect keychain-org-is-rewritten "1" "$(rewrites 'url "https://github.com/acme/"' "$f")"
+
+f="$tmp/env13"
+out=$(run ok "$f" "$work_dir" XDG_CONFIG_HOME="$tmp/noconfig" GHTOKEN_SYSTEM_GITCONFIG=/dev/null)
+expect missing-org-warns "ghtoken: no work org found, using the personal token" "$out"
+expect missing-org-reads-personal-item "export GH_TOKEN=tok:op://Employee/gh pat/token" "$(sed 's/\\//g' "$f")"
 
 [ "$failed" = 0 ] && echo "ghtoken: all tests pass"
 exit "$failed"

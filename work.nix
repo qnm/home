@@ -1,11 +1,21 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 
 let
-  workOrg = import ./workorg.nix;
+  workorg = pkgs.callPackage ./workorg.nix { };
+  workorgGitconfig = pkgs.writeShellApplication {
+    name = "workorg-gitconfig";
+    runtimeInputs = [
+      workorg
+      pkgs.coreutils
+    ];
+    text = builtins.readFile ./workorg/gitconfig.sh;
+  };
   androidPath = "$HOME/Library/Android/sdk";
 in
 {
   home.packages = with pkgs; [
+    workorg
+
     slack
     # watchman: install via Homebrew (folly fails to build on aarch64-darwin
     # in the pinned nixpkgs; missing memset-benchmark-darwin.patch)
@@ -59,15 +69,12 @@ in
     "droid" = "~/Library/Android/sdk/emulator/emulator -avd \"Pixel_4a_API_35\"";
   };
 
-  programs.git.includes = [
-    {
-      condition = "gitdir:~/Developer/${workOrg}/";
-      contents = {
-        url."git@github.com:${workOrg}/".insteadOf = "https://github.com/${workOrg}/";
-        core.sshCommand = "ssh -o IdentitiesOnly=yes -i ~/.ssh/github-amber.pub";
-      };
-    }
-  ];
+  # The file names the work org, so activation writes it. git skips an include
+  # that does not exist.
+  programs.git.includes = [ { path = "~/.config/git/work-org.inc"; } ];
+  home.activation.workorgGitconfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    run ${lib.getExe workorgGitconfig}
+  '';
 
   programs.java = {
     enable = true;

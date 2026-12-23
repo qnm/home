@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+failed=0
+
+mkdir -p "$tmp/bin" "$tmp/home/.config"
+printf '#!/bin/sh\nexec bash -euo pipefail "%s"\n' "$root/workorg/workorg.sh" >"$tmp/bin/workorg"
+printf '#!/bin/sh\n[ "$*" = "find-generic-password -s claude-gh-work-org -w" ] && echo acme\n' >"$tmp/bin/security"
+chmod +x "$tmp/bin/workorg" "$tmp/bin/security"
+
+run() {
+  env -i HOME="$tmp/home" PATH="$tmp/bin:/usr/bin:/bin" WORKORG_SECURITY=/usr/bin/false "$@" 2>&1 || echo "exit $?"
+}
+
+expect() {
+  local name=$1 want=$2 got=$3
+  [ "$got" = "$want" ] && return
+  echo "FAIL $name: wanted '$want', got '$got'"
+  failed=1
+}
+
+expect nothing-stored "exit 1" "$(run workorg)"
+expect reads-the-keychain "acme" "$(run WORKORG_SECURITY="$tmp/bin/security" workorg)"
+
+echo linux-org >"$tmp/home/.config/work-org"
+expect reads-the-file "linux-org" "$(run workorg)"
+expect keychain-beats-the-file "acme" "$(run WORKORG_SECURITY="$tmp/bin/security" workorg)"
+
+echo 'bad/name"' >"$tmp/home/.config/work-org"
+expect rejects-a-bad-name "exit 1" "$(run workorg)"
+rm "$tmp/home/.config/work-org"
+
+# The git config, loaded the way home-manager loads it: an include in ~/.gitconfig.
+run WORKORG_SECURITY="$tmp/bin/security" bash -euo pipefail "$root/workorg/gitconfig.sh"
+printf '[include]\n\tpath = ~/.config/git/work-org.inc\n' >"$tmp/home/.gitconfig"
+for repo in Developer/acme/repo other; do
+  git init -q "$tmp/home/$repo"
+  git -C "$tmp/home/$repo" config remote.origin.url https://github.com/acme/x
+done
+url_in() { run GIT_CONFIG_SYSTEM=/dev/null git -C "$tmp/home/$1" remote get-url origin; }
+expect work-repo-uses-ssh "git@github.com:acme/x" "$(url_in Developer/acme/repo)"
+expect other-repo-is-unchanged "https://github.com/acme/x" "$(url_in other)"
+
+out=$(run bash -euo pipefail "$root/workorg/gitconfig.sh")
+expect no-org-warns "workorg: no work org found, leaving the work git config as it is" "$out"
+expect no-org-keeps-the-config "git@github.com:acme/x" "$(url_in Developer/acme/repo)"
+
+settings() { jq -c --arg org "$1" -f "$root/claude-code/add-work-org.jq" <<<'{"a":1}'; }
+expect settings-name-the-org '{"a":1,"sandbox":{"filesystem":{"allowWrite":["~/Developer/acme"]}},"extraKnownMarketplaces":{"growth-skills":{"source":{"source":"github","repo":"acme/growth-skills"}}}}' "$(settings acme)"
+expect settings-without-an-org '{"a":1}' "$(settings '')"
+last_org() { jq -r '.extraKnownMarketplaces."growth-skills".source.repo // "" | split("/")[0] // ""'; }
+expect last-org-is-recovered "acme" "$(settings acme | last_org)"
+expect no-last-org "" "$(echo '{}' | last_org)"
+
+[ "$failed" = 0 ] && echo "workorg: all tests pass"
+exit "$failed"
