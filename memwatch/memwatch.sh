@@ -78,6 +78,6 @@ while sleep "$interval"; do
 
   log "kill: $msg"
   terminate "$pid"
-  /usr/bin/osascript -e "display notification \"killed ${name} (${pid}), $((rss / 1024))MB\" with title \"memwatch\"" || true
+  /usr/bin/osascript -e 'on run argv' -e 'display notification (item 1 of argv) with title "memwatch"' -e 'end run' "killed ${name} (${pid}), $((rss / 1024))MB" || true
   sleep 10
 done
