@@ -38,6 +38,7 @@ in
   # Opt individual programs out with `catppuccin.<program>.enable = false;`.
   catppuccin = {
     enable = true;
+    autoEnable = true;
     flavor = "mocha";
     sources.vscode = pkgs.vscode-extensions.catppuccin.catppuccin-vsc // {
       override = _: pkgs.vscode-extensions.catppuccin.catppuccin-vsc;
@@ -163,10 +164,6 @@ in
         uv
         quint
         (runCommand "timeout" { } "mkdir -p $out/bin && ln -s ${coreutils}/bin/timeout $out/bin/timeout")
-        # Migrated from Homebrew.
-        # postgresql is here for psql; nixpkgs has no client-only package
-        # (libpq is library-only) and nothing declares a postgres service.
-        postgresql_14
       ]
       ++ lib.optionals isLinux [
         # GNU/Linux packages

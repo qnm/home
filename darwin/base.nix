@@ -60,8 +60,6 @@
     };
 
     brews = [
-      # wrangler now comes from nixpkgs-unstable via the flake overlay; 26.05's
-      # build is still broken on macOS (pnpm/DTS EBADF)
       "yt-dlp"
       "deepanshumishraa/tap/leaf"
       "ampcode/tap/ampcode"
@@ -85,17 +83,19 @@
     ];
 
     taps = [
-      "ampcode/tap"
-      "bysiber/cleardisk"
-      "deepanshumishraa/tap"
+      {
+        name = "ampcode/tap";
+        trusted = true;
+      }
+      {
+        name = "bysiber/cleardisk";
+        trusted = true;
+      }
+      {
+        name = "deepanshumishraa/tap";
+        trusted = true;
+      }
     ];
-
-    # trusted: true is not supported until nix-darwin 26.11+, use extraConfig for now
-    extraConfig = ''
-      tap "ampcode/tap", trusted: true
-      tap "bysiber/cleardisk", trusted: true
-      tap "deepanshumishraa/tap", trusted: true
-    '';
 
     # Install manually from App Store: Kagi
     masApps = { };

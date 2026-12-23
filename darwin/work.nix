@@ -34,12 +34,11 @@
     ];
 
     taps = [
-      "docker/tap"
+      {
+        name = "docker/tap";
+        trusted = true;
+      }
     ];
-
-    extraConfig = ''
-      tap "docker/tap", trusted: true
-    '';
 
     # Install manually: Xcode (xcode-select --install or App Store)
     masApps = { };

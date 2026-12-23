@@ -57,7 +57,7 @@
       nerd-fonts.caskaydia-cove
       # llm
     ]
-    ++ (lib.optionals pkgs.stdenv.isLinux [
+    ++ (lib.optionals pkgs.stdenv.hostPlatform.isLinux [
       # linux only
       vscode
       dconf2nix

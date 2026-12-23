@@ -39,7 +39,6 @@ in
     # Migrated from Homebrew
     csvkit
     duckdb
-    go_1_25
     snowflake-cli
 
     poetry
