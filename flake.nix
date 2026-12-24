@@ -3,11 +3,7 @@
 
   inputs = {
     nixpkgs = {
-      url = "github:nixos/nixpkgs/nixos-26.05";
-    };
-
-    nixpkgs-unstable = {
-      url = "github:nixos/nixpkgs/nixos-unstable";
+      url = "github:nixos/nixpkgs/nixos-26.11";
     };
 
     password-shell-plugins = {
@@ -16,12 +12,12 @@
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -39,7 +35,7 @@
     };
 
     catppuccin = {
-      url = "github:catppuccin/nix/release-26.05";
+      url = "github:catppuccin/nix/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -53,7 +49,6 @@
     {
       nix-darwin,
       nixpkgs,
-      nixpkgs-unstable,
       nixgl,
       password-shell-plugins,
       home-manager,
@@ -68,10 +63,6 @@
         (final: prev: {
           claude-code = llm-agents-nix.packages.${prev.stdenv.hostPlatform.system}.claude-code;
           hunk = llm-agents-nix.packages.${prev.stdenv.hostPlatform.system}.hunk;
-          gh-stack = nixpkgs-unstable.legacyPackages.${prev.stdenv.hostPlatform.system}.gh-stack;
-          # 26.05's wrangler fails to build from source (its tsup step dies with
-          # EBADF); unstable's is cached and works
-          wrangler = nixpkgs-unstable.legacyPackages.${prev.stdenv.hostPlatform.system}.wrangler;
         })
       ];
     in
@@ -203,9 +194,6 @@
         };
       };
 
-      # `nix run .#home-manager -- switch ...` drives the CLI pinned by this
-      # flake's home-manager input (release-26.05, matching nixpkgs), so a
-      # switch does not depend on home-manager/master or its own nixpkgs.
       apps = {
         x86_64-linux.home-manager = {
           type = "app";

@@ -21,7 +21,7 @@ Then:
 ```
 gh repo clone qnm/home
 cd home
-sudo -H nix run nix-darwin/nix-darwin-26.05#darwin-rebuild -- switch --flake .#robMBP \
+sudo -H nix run nix-darwin/nix-darwin-26.11#darwin-rebuild -- switch --flake .#robMBP \
   --option extra-substituters "https://cache.numtide.com https://pi.cachix.org https://nix-community.cachix.org" \
   --option extra-trusted-public-keys "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= pi.cachix.org-1:lGeoGJaZ5ZDabuRzkcD5EBTNnDM4HJ1vqeOxlWk1Flk= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
 chsh -s /run/current-system/sw/bin/fish
@@ -50,7 +50,7 @@ nix run .#home-manager -- switch -b backup --flake .#"qnm@omarchy"
 ```
 
 `.#home-manager` is an `apps` output pinned to the flake's `home-manager`
-input (`release-26.05`, matching `nixpkgs`), so the switch does not pull
+input (`release-26.11`, matching `nixpkgs`), so the switch does not pull
 `home-manager/master` or its own nixpkgs. Always pass `--flake .#<host>`:
 the CLI is a driver, the modules still come from the flake.
 
