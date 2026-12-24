@@ -8,11 +8,19 @@ failed=0
 
 mkdir -p "$tmp/bin" "$tmp/home/.config"
 printf '#!/bin/sh\nexec bash -euo pipefail "%s"\n' "$root/workorg/workorg.sh" >"$tmp/bin/workorg"
-printf '#!/bin/sh\n[ "$*" = "find-generic-password -s claude-gh-work-org -w" ] && echo acme\n' >"$tmp/bin/security"
-chmod +x "$tmp/bin/workorg" "$tmp/bin/security"
+cat >"$tmp/bin/fnox" <<'EOF'
+#!/bin/sh
+case "$*" in
+"-c ${XDG_CONFIG_HOME:-$HOME/.config}/fnox/config.toml get GH_WORK_ORG") echo acme ;;
+"get GH_WORK_ORG") [ -f fnox.toml ] && echo repo-org ;;
+*) exit 44 ;;
+esac
+EOF
+chmod +x "$tmp/bin/workorg" "$tmp/bin/fnox"
+ln -s "$(command -v timeout)" "$tmp/bin/timeout"
 
 run() {
-  env -i HOME="$tmp/home" PATH="$tmp/bin:/usr/bin:/bin" WORKORG_SECURITY=/usr/bin/false "$@" 2>&1 || echo "exit $?"
+  env -i HOME="$tmp/home" PATH="$tmp/bin:/usr/bin:/bin" WORKORG_FNOX=/usr/bin/false "$@" 2>&1 || echo "exit $?"
 }
 
 expect() {
@@ -23,18 +31,21 @@ expect() {
 }
 
 expect nothing-stored "exit 1" "$(run workorg)"
-expect reads-the-keychain "acme" "$(run WORKORG_SECURITY="$tmp/bin/security" workorg)"
+expect reads-fnox "acme" "$(run WORKORG_FNOX="$tmp/bin/fnox" workorg)"
+mkdir "$tmp/repo"
+touch "$tmp/repo/fnox.toml"
+expect ignores-the-fnox-toml-of-a-repo "acme" "$(cd "$tmp/repo" && run WORKORG_FNOX="$tmp/bin/fnox" workorg)"
 
-echo linux-org >"$tmp/home/.config/work-org"
-expect reads-the-file "linux-org" "$(run workorg)"
-expect keychain-beats-the-file "acme" "$(run WORKORG_SECURITY="$tmp/bin/security" workorg)"
+echo file-org >"$tmp/home/.config/work-org"
+expect reads-the-file "file-org" "$(run workorg)"
+expect fnox-beats-the-file "acme" "$(run WORKORG_FNOX="$tmp/bin/fnox" workorg)"
 
 echo 'bad/name"' >"$tmp/home/.config/work-org"
 expect rejects-a-bad-name "exit 1" "$(run workorg)"
 rm "$tmp/home/.config/work-org"
 
 # The git config, loaded the way home-manager loads it: an include in ~/.gitconfig.
-run WORKORG_SECURITY="$tmp/bin/security" bash -euo pipefail "$root/workorg/gitconfig.sh"
+run WORKORG_FNOX="$tmp/bin/fnox" bash -euo pipefail "$root/workorg/gitconfig.sh"
 printf '[include]\n\tpath = ~/.config/git/work-org.inc\n' >"$tmp/home/.gitconfig"
 for repo in Developer/acme/repo other; do
   git init -q "$tmp/home/$repo"

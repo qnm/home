@@ -13,8 +13,18 @@ printf '#!/bin/sh\necho "tok:$2"\n' >"$tmp/ok/op"
 printf '#!/bin/sh\nexit 1\n' >"$tmp/fail/op"
 printf '#!/bin/sh\necho ""\n' >"$tmp/empty/op"
 printf '#!/bin/sh\ntouch "%s"\nexec sleep 30\n' "$tmp/op-ran" >"$tmp/hang/op"
-printf '#!/bin/sh\ncase "$*" in\n"find-generic-password -s claude-gh-work-org -w") echo acme ;;\n"find-generic-password -s claude-gh-token -w") echo keychain-tok ;;\n"find-generic-password -s claude-gh-token-work -w") echo keychain-work-tok ;;\n*) exit 44 ;;\nesac\n' >"$tmp/tools/security"
-chmod +x "$tmp"/*/op "$tmp/tools/security"
+cat >"$tmp/tools/fnox" <<'EOF'
+#!/bin/sh
+config="${XDG_CONFIG_HOME:-$HOME/.config}/fnox/config.toml"
+case "$*" in
+"-c $config get GH_WORK_ORG") echo acme ;;
+"-c $config get GH_TOKEN_PERSONAL") echo fnox-tok ;;
+"-c $config get GH_TOKEN_WORK") echo fnox-work-tok ;;
+"get GH_TOKEN_PERSONAL") [ -f fnox.toml ] && echo repo-tok ;;
+*) exit 44 ;;
+esac
+EOF
+chmod +x "$tmp"/*/op "$tmp/tools/fnox"
 ln -s "$(command -v timeout)" "$tmp/tools/timeout"
 printf '#!/bin/sh\nexec bash -euo pipefail "%s"\n' "$workorg_script" >"$tmp/tools/workorg"
 chmod +x "$tmp/tools/workorg"
@@ -28,7 +38,7 @@ personal_dir="$home/Developer/qnm/repo"
 run() {
   local bin=$1 envfile=$2 dir=$3
   shift 3
-  (cd "$dir" && env -i HOME="$home" PATH="$tmp/$bin:$tmp/tools:/usr/bin:/bin" CLAUDE_ENV_FILE="$envfile" WORKORG_SECURITY=/usr/bin/false GHTOKEN_SECURITY=/usr/bin/false "$@" bash "$script" 2>&1)
+  (cd "$dir" && env -i HOME="$home" PATH="$tmp/$bin:$tmp/tools:/usr/bin:/bin" CLAUDE_ENV_FILE="$envfile" WORKORG_FNOX=/usr/bin/false GHTOKEN_FNOX=/usr/bin/false "$@" bash "$script" 2>&1)
 }
 
 expect() {
@@ -51,23 +61,29 @@ expect second-run-does-not-duplicate "1" "$(grep -c GH_TOKEN "$f")"
 
 f="$tmp/env2b"
 mkdir -p "$tmp/home2/x"
-(cd "$tmp/home2/x" && env -i HOME="$tmp/home2" WORKORG_SECURITY=/usr/bin/false PATH="$tmp/ok:$tmp/tools:/usr/bin:/bin" CLAUDE_ENV_FILE="$f" bash "$script") >/dev/null
+(cd "$tmp/home2/x" && env -i HOME="$tmp/home2" WORKORG_FNOX=/usr/bin/false GHTOKEN_FNOX=/usr/bin/false PATH="$tmp/ok:$tmp/tools:/usr/bin:/bin" CLAUDE_ENV_FILE="$f" bash "$script") >/dev/null
 expect missing-work-dir-reads-personal-item "export GH_TOKEN=tok:op://Employee/gh pat/token" "$(sed 's/\\//g' "$f")"
 
 f="$tmp/env2c"
-(cd "$work_dir" && env -i HOME="$home" XDG_CONFIG_HOME="$tmp/noconfig" WORKORG_SECURITY=/usr/bin/false PATH="$tmp/ok:$tmp/tools:/usr/bin:/bin" CLAUDE_ENV_FILE="$f" bash "$script") >/dev/null
+(cd "$work_dir" && env -i HOME="$home" XDG_CONFIG_HOME="$tmp/noconfig" WORKORG_FNOX=/usr/bin/false GHTOKEN_FNOX=/usr/bin/false PATH="$tmp/ok:$tmp/tools:/usr/bin:/bin" CLAUDE_ENV_FILE="$f" bash "$script") >/dev/null
 expect unset-org-reads-personal-item "export GH_TOKEN=tok:op://Employee/gh pat/token" "$(sed 's/\\//g' "$f")"
 
-keychain="$tmp/tools/security"
+fnox="$tmp/tools/fnox"
 
 f="$tmp/env9"
-run hang "$f" "$personal_dir" GHTOKEN_SECURITY="$keychain" GHTOKEN_OP_TIMEOUT=1 >/dev/null
-expect other-dir-reads-keychain-first "export GH_TOKEN=keychain-tok" "$(cat "$f")"
+run hang "$f" "$personal_dir" GHTOKEN_FNOX="$fnox" GHTOKEN_OP_TIMEOUT=1 >/dev/null
+expect other-dir-reads-fnox-first "export GH_TOKEN=fnox-tok" "$(cat "$f")"
 
 f="$tmp/env10"
-run hang "$f" "$work_dir" GHTOKEN_SECURITY="$keychain" GHTOKEN_OP_TIMEOUT=1 >/dev/null
-expect work-dir-reads-its-own-keychain-item "export GH_TOKEN=keychain-work-tok" "$(cat "$f")"
-expect keychain-hit-never-runs-op "no" "$([ -e "$tmp/op-ran" ] && echo yes || echo no)"
+run hang "$f" "$work_dir" GHTOKEN_FNOX="$fnox" GHTOKEN_OP_TIMEOUT=1 >/dev/null
+expect work-dir-reads-its-own-fnox-secret "export GH_TOKEN=fnox-work-tok" "$(cat "$f")"
+expect fnox-hit-never-runs-op "no" "$([ -e "$tmp/op-ran" ] && echo yes || echo no)"
+
+f="$tmp/env14"
+mkdir "$home/Developer/qnm/fnox-repo"
+touch "$home/Developer/qnm/fnox-repo/fnox.toml"
+run hang "$f" "$home/Developer/qnm/fnox-repo" GHTOKEN_FNOX="$fnox" GHTOKEN_OP_TIMEOUT=1 >/dev/null
+expect ignores-the-fnox-toml-of-a-repo "export GH_TOKEN=fnox-tok" "$(cat "$f")"
 
 f="$tmp/env11"
 SECONDS=0
@@ -115,9 +131,9 @@ run fail "$f" "$personal_dir" GHTOKEN_SYSTEM_GITCONFIG=/dev/null >/dev/null
 expect no-token-keeps-ssh "no file" "$([ -e "$f" ] && echo file || echo 'no file')"
 
 f="$tmp/env12"
-run hang "$f" "$work_dir" XDG_CONFIG_HOME="$tmp/noconfig" WORKORG_SECURITY="$keychain" GHTOKEN_SECURITY="$keychain" GHTOKEN_SYSTEM_GITCONFIG=/dev/null >/dev/null
-expect org-comes-from-keychain "export GH_TOKEN=keychain-work-tok" "$(grep GH_TOKEN "$f")"
-expect keychain-org-is-rewritten "1" "$(rewrites 'url "https://github.com/acme/"' "$f")"
+run hang "$f" "$work_dir" XDG_CONFIG_HOME="$tmp/noconfig" WORKORG_FNOX="$fnox" GHTOKEN_FNOX="$fnox" GHTOKEN_SYSTEM_GITCONFIG=/dev/null >/dev/null
+expect org-comes-from-fnox "export GH_TOKEN=fnox-work-tok" "$(grep GH_TOKEN "$f")"
+expect fnox-org-is-rewritten "1" "$(rewrites 'url "https://github.com/acme/"' "$f")"
 
 f="$tmp/env13"
 out=$(run ok "$f" "$work_dir" XDG_CONFIG_HOME="$tmp/noconfig" GHTOKEN_SYSTEM_GITCONFIG=/dev/null)

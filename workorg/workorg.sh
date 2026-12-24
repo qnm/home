@@ -1,9 +1,6 @@
-# Prints the GitHub org for work repos, which are checked out under
-# ~/Developer/<org>/. macOS keeps it in the Keychain. Linux has no Keychain, so
-# it keeps it in ~/.config/work-org.
-security_bin="${WORKORG_SECURITY:-/usr/bin/security}"
+fnox_bin="${WORKORG_FNOX:-fnox}"
 
-org=$(timeout -k 5 20 "$security_bin" find-generic-password -s claude-gh-work-org -w 2>/dev/null) || org=
+org=$(timeout -k 5 20 "$fnox_bin" -c "${XDG_CONFIG_HOME:-$HOME/.config}/fnox/config.toml" get GH_WORK_ORG 2>/dev/null) || org=
 if [ -z "$org" ]; then
   org=$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/work-org" 2>/dev/null) || org=
 fi

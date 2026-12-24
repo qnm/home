@@ -1,7 +1,7 @@
 work_ref="${GHTOKEN_WORK_REF:-op://Employee/github-read-mostly-pat-token/credential}"
 personal_ref="${GHTOKEN_PERSONAL_REF:-op://Employee/gh pat/token}"
 op_timeout="${GHTOKEN_OP_TIMEOUT:-20}"
-security_bin="${GHTOKEN_SECURITY:-/usr/bin/security}"
+fnox_bin="${GHTOKEN_FNOX:-fnox}"
 
 [ -n "${CLAUDE_ENV_FILE:-}" ] || exit 0
 [ -n "${GH_TOKEN:-}${GITHUB_TOKEN:-}" ] && exit 0
@@ -10,7 +10,7 @@ if [ -f "$CLAUDE_ENV_FILE" ] && grep -q '^export GH_TOKEN=' "$CLAUDE_ENV_FILE"; 
 fi
 
 ref=$personal_ref
-keychain_service=claude-gh-token
+secret=GH_TOKEN_PERSONAL
 mode=fetch-push
 work_org=$(workorg) || work_org=
 work_root=
@@ -23,13 +23,13 @@ if [ -n "$work_root" ]; then
   case "$(realpath .)/" in
     "$work_root"/*)
       ref=$work_ref
-      keychain_service=claude-gh-token-work
+      secret=GH_TOKEN_WORK
       mode=fetch-only
       ;;
   esac
 fi
 
-token=$(timeout -k 5 "$op_timeout" "$security_bin" find-generic-password -s "$keychain_service" -w 2>/dev/null) || token=
+token=$(timeout -k 5 "$op_timeout" "$fnox_bin" -c "${XDG_CONFIG_HOME:-$HOME/.config}/fnox/config.toml" get "$secret" 2>/dev/null) || token=
 if [ -z "$token" ]; then
   token=$(timeout -k 5 "$op_timeout" op read "$ref" 2>/dev/null) || token=
 fi

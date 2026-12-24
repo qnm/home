@@ -6,6 +6,7 @@ let
       (pkgs.callPackage ./workorg.nix { })
       pkgs.gnugrep
       pkgs.coreutils
+      pkgs.fnox
     ];
     text = builtins.readFile ./ghtoken/ghtoken.sh;
   };
