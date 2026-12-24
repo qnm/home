@@ -104,41 +104,62 @@ The name of the GitHub org for work repos is not in this repository. The work
 folder is `~/Developer/<org>`, and the git config, the Claude Code settings and
 the token hook all look the org up with `workorg`.
 
-Add it once on each machine, before the first switch, replacing `<org>`.
-
-On macOS:
-
-```
-security add-generic-password -U -a "$USER" -s claude-gh-work-org -w <org>
-```
-
-On Linux:
+Before the first switch, add it on each machine, replacing `<org>`:
 
 ```
 mkdir -p ~/.config && echo <org> > ~/.config/work-org
 ```
 
-After you change it, switch again.
+On macOS, you can move it to the Keychain after the first switch. Paste the org
+when it prompts:
+
+```
+fnox set --global GH_WORK_ORG && rm ~/.config/work-org
+```
+
+fnox wins over the file. After you change the org, switch again.
+
+## Secrets
+
+[fnox](https://fnox.jdx.dev) reads secrets from the Keychain on macOS, or the desktop keyring on Linux.
+[fnox/config.toml](fnox/config.toml) lists their names, never their values. It is
+linked from `~/Developer/qnm/home`, so keep this repo there.
+
+To set a secret, run this and paste the value when it prompts:
+
+```
+fnox set --global <NAME>
+```
+
+After a fnox upgrade, macOS may ask to allow fnox again. Choose **Always Allow**.
+
+### Move an existing Mac to fnox
+
+Do this once, after you switch and before you start a new Claude session:
+
+```
+security find-generic-password -s claude-gh-work-org -w | fnox set --global GH_WORK_ORG
+security find-generic-password -s claude-gh-token -w | fnox set --global GH_TOKEN_PERSONAL
+security find-generic-password -s claude-gh-token-work -w | fnox set --global GH_TOKEN_WORK
+```
 
 ## GitHub tokens for Claude Code
 
-On macOS, the session-start hook in [ghtoken/ghtoken.sh](ghtoken/ghtoken.sh)
-reads `GH_TOKEN` from the login Keychain. It asks 1Password only when the
-Keychain has no token. The Keychain holds a copy, so when you rotate a token in
-1Password, update the Keychain too. Until you do, the hook keeps using the old
-token.
+The session-start hook in [ghtoken/ghtoken.sh](ghtoken/ghtoken.sh) reads
+`GH_TOKEN` from fnox. It asks 1Password only when fnox has no token. fnox holds a
+copy, so when you rotate a token in 1Password, update fnox too. Until you do, the
+hook keeps using the old token.
 
-Run the command for the token you rotated, and paste the new token when it
-prompts:
+Run the command for the token you rotated:
 
 ```
-security add-generic-password -U -a "$USER" -s claude-gh-token -w
-security add-generic-password -U -a "$USER" -s claude-gh-token-work -w
+fnox set --global GH_TOKEN_PERSONAL
+fnox set --global GH_TOKEN_WORK
 ```
 
-`claude-gh-token` is the personal token. `claude-gh-token-work` is the token for
-repos in the work folder. Then start a new Claude session, because open sessions
-keep the token they started with.
+`GH_TOKEN_WORK` is for repos in the work folder. `GH_TOKEN_PERSONAL` is for all
+others. Then start a new Claude session, because open sessions keep the token
+they started with.
 
 ## Git hooks
 

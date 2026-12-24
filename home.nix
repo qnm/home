@@ -27,6 +27,7 @@ in
     ./handoffwrap.nix
     ./ghop.nix
     ./ghtoken.nix
+    ./fnox.nix
     ./colima.nix
     ./rex.nix
     ./hunk.nix

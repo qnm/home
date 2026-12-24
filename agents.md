@@ -36,6 +36,7 @@ Switching runs `cleanup = "zap"`, which removes any cask that isn't declared in 
 - `home.nix` — main home-manager module, imports everything else
 - `work.nix`, `user.nix`, `shell.nix`, `programs.nix` — domain-specific modules
 - `darwin/base.nix`, `darwin/work.nix` — macOS-specific (nix-darwin + brew)
+- `fnox.nix`, `fnox/config.toml` — secret names, read through fnox. Add a secret here, then run `fnox set --global <NAME>`. Never call `security`.
 - `claude-code.nix` — `settings.json` is a real file that Claude writes to. Activation merges the declared settings into it and first drops the set it declared last time. Declare plugins and settings in nix; keep the merge rather than linking the file.
 
 ## Formatting

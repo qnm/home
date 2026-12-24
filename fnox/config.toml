@@ -1,0 +1,8 @@
+[providers.keychain]
+type = "keychain"
+service = "fnox"
+
+[secrets]
+GH_WORK_ORG= { provider = "keychain", value = "GH_WORK_ORG" }
+GH_TOKEN_PERSONAL= { provider = "keychain", value = "GH_TOKEN_PERSONAL" }
+GH_TOKEN_WORK= { provider = "keychain", value = "GH_TOKEN_WORK" }
