@@ -165,6 +165,7 @@ they started with.
 
 [blood.nix](blood.nix) installs [Blood](https://github.com/anomalyco/blood) into
 `~/.blood` when it is missing. Upgrade it with `blood update`, not with a switch.
+`lld` provides `wasm-ld` for WebAssembly builds.
 macOS needs the Xcode Command Line Tools. Linux needs Clang 16 or later from the
 system.
 

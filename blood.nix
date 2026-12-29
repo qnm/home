@@ -22,6 +22,8 @@ let
   ];
 in
 {
+  home.packages = [ pkgs.lld ];
+
   home.sessionPath = [ "${root}/bin" ];
 
   home.activation.blood = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
