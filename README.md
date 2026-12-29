@@ -161,6 +161,13 @@ fnox set --global GH_TOKEN_WORK
 others. Then start a new Claude session, because open sessions keep the token
 they started with.
 
+## Blood
+
+[blood.nix](blood.nix) installs [Blood](https://github.com/anomalyco/blood) into
+`~/.blood` when it is missing. Upgrade it with `blood update`, not with a switch.
+macOS needs the Xcode Command Line Tools. Linux needs Clang 16 or later from the
+system.
+
 ## Git hooks
 
 The `nixfmt` job in [.github/workflows/checks.yml](.github/workflows/checks.yml)

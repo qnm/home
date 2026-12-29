@@ -33,6 +33,7 @@ in
     ./hunk.nix
     ./agents-status.nix
     ./trail.nix
+    ./blood.nix
   ];
 
   # Single source of truth for theming; per-program modules follow this flavor.
