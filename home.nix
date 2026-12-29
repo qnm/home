@@ -150,6 +150,7 @@ in
         localsend
         hurl
         nodejs_22
+        ffmpeg
         bun
         ngrok
         libffi
