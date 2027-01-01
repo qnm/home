@@ -9,9 +9,9 @@
     enable = true;
 
     onActivation = {
-      autoUpdate = true;
+      autoUpdate = false;
       cleanup = "zap";
-      upgrade = true;
+      upgrade = false;
     };
 
     brews = [
