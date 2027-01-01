@@ -171,6 +171,8 @@ in
     NODE_OPTIONS = "--dns-result-order=ipv4first";
   };
 
+  targets.genericLinux.enable = isLinux;
+
   fonts.fontconfig.enable = true;
   home.stateVersion = "22.11"; # To figure this out (in-case it changes) you can comment out the line and see what version it expected.
   programs.home-manager.enable = true;

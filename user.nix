@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ pkgs, lib, ... }:
 {
   programs.vscode = {
     enable = true;
@@ -92,24 +92,6 @@
 
   programs.bash = {
     enable = true;
-    profileExtra = ''
-      export XDG_DATA_DIRS=$HOME/.home-manager-share:$XDG_DATA_DIRS
-    '';
-  };
-
-  home.activation = {
-    linkDesktopApplications = {
-      after = [
-        "writeBoundary"
-        "createXdgUserDirectories"
-      ];
-      before = [ ];
-      data = ''
-        rm -rf $HOME/.home-manager-share
-        mkdir -p $HOME/.home-manager-share
-        cp -Lr --no-preserve=mode,ownership ${config.home.homeDirectory}/.nix-profile/share/* $HOME/.home-manager-share
-      '';
-    };
   };
 
   programs.neovim = {
