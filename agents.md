@@ -51,3 +51,9 @@ When adding a new package, always ask whether it's work-specific. Work packages 
 ## Updating Inputs
 
 After `nix flake update <input>` for one package, run `nix store diff-closures` between the old and new system and name every other changed package in the commit message.
+
+## Manual setup
+
+Nix can't declare these. Redo them on a new Mac.
+
+- Spotlight: add `~/Developer` under System Settings > Spotlight > Search Privacy. Agents churn files there and Spotlight re-indexes them. A `.metadata_never_index` file does not work on a folder. Even `sudo` can't edit `VolumeConfiguration.plist` without Full Disk Access, so an activation script can't do it either. Check with `mdfind -onlyin ~/Developer -name AGENTS.md`: no output means it worked.
