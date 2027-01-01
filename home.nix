@@ -142,6 +142,7 @@ in
         unzip
         nodejs_22
         ffmpeg
+        dua
         bun
         libffi
         fzf

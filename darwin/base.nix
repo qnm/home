@@ -61,6 +61,7 @@
 
     brews = [
       "yt-dlp"
+      "mole"
       "deepanshumishraa/tap/leaf"
       "ampcode/tap/ampcode"
     ];
@@ -79,6 +80,7 @@
       "zed"
       "openlogi"
       "bysiber/cleardisk/cleardisk"
+      "grandperspective"
       "amp-app"
     ];
 
