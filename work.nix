@@ -27,7 +27,6 @@ in
 
     # for k8s
     # tilt broken build
-    yarn
 
     fnm
 
@@ -37,11 +36,8 @@ in
     aws-sam-cli
 
     # Migrated from Homebrew
-    csvkit
-    duckdb
     snowflake-cli
 
-    poetry
     sqlfluff
     aws-cdk-cli
 
@@ -53,9 +49,6 @@ in
 
     _1password-cli
 
-    eas-cli
-
-    openvpn
   ];
 
   home.sessionPath = [
@@ -78,21 +71,6 @@ in
   programs.java = {
     enable = true;
     package = pkgs.zulu17;
-  };
-
-  programs.rbenv = {
-    enable = true;
-    plugins = [
-      {
-        name = "ruby-build";
-        src = pkgs.fetchFromGitHub {
-          owner = "rbenv";
-          repo = "ruby-build";
-          rev = "v20260327";
-          hash = "sha256-7k7GGPUhJcfL6z83bQDvpuFaWz0IpUbw/7OY3xnN5+g=";
-        };
-      }
-    ];
   };
 
   # programs.awscli = {

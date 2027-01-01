@@ -15,7 +15,6 @@ in
     ./programs.nix
     ./claude-code.nix
     ./skills.nix
-    ./openwhispr.nix
     ./memwatch.nix
     ./heavylock.nix
     ./pushgate.nix
@@ -32,7 +31,6 @@ in
     ./rex.nix
     ./hunk.nix
     ./agents-status.nix
-    ./trail.nix
     ./blood.nix
   ];
 
@@ -129,41 +127,26 @@ in
     with pkgs;
     (
       [
-        nixd
         nil
         nixfmt
         cargo
         pkg-config
         openssl
-        devenv
-        shadowenv
         curl
         unzip
         # yadm
         jq
         wget
         gnupg
-        devbox
         curl
         unzip
-        tmux
-        localsend
-        hurl
         nodejs_22
         ffmpeg
         bun
-        ngrok
         libffi
-        htop
-        glab
         fzf
         just
-        kitty-themes
-        nix-search-cli
-        ast-grep
         codespelunker
-        spr
-        pkgs.gh-stack
         uv
         quint
         (runCommand "timeout" { } "mkdir -p $out/bin && ln -s ${coreutils}/bin/timeout $out/bin/timeout")
@@ -174,7 +157,6 @@ in
       ]
       ++ lib.optionals isDarwin [
         # macOS packages
-        cocoapods
         docker
         docker-compose
         docker-buildx
