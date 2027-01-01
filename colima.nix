@@ -1,20 +1,25 @@
 { pkgs, lib, ... }:
 let
+  noQemu = pkgs.emptyDirectory;
+  colimaVz = pkgs.colima.override {
+    qemu = noQemu;
+    lima-full = pkgs.lima.override { qemu = noQemu; };
+  };
   colimaNoSave = pkgs.writeShellApplication {
     name = "colima";
     text = ''
       if [ "''${1:-}" = start ]; then
         shift
-        exec ${lib.getExe pkgs.colima} start --save-config=false "$@"
+        exec ${lib.getExe colimaVz} start --save-config=false "$@"
       fi
-      exec ${lib.getExe pkgs.colima} "$@"
+      exec ${lib.getExe colimaVz} "$@"
     '';
   };
   colima = pkgs.symlinkJoin {
     name = "colima";
     paths = [
       colimaNoSave
-      pkgs.colima
+      colimaVz
     ];
     meta.mainProgram = "colima";
   };

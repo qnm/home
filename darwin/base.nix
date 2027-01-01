@@ -1,5 +1,24 @@
 { pkgs, lib, ... }:
+let
+  collectGarbage = {
+    ProgramArguments = [
+      "/nix/var/nix/profiles/default/bin/nix-collect-garbage"
+      "--delete-older-than"
+      "14d"
+    ];
+    StartCalendarInterval = [
+      {
+        Weekday = 0;
+        Hour = 12;
+        Minute = 0;
+      }
+    ];
+  };
+in
 {
+  launchd.daemons.nix-gc.serviceConfig = collectGarbage;
+  launchd.user.agents.nix-gc.serviceConfig = collectGarbage;
+
   # set version
   system.stateVersion = 4;
   system.primaryUser = "qnm";
