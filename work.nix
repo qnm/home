@@ -12,7 +12,7 @@ let
   };
   androidPath = "$HOME/Library/Android/sdk";
 in
-{
+lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
   home.packages = with pkgs; [
     workorg
 

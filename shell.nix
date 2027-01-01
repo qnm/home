@@ -9,11 +9,13 @@ in
     enable = true;
     # the specified packages as well as 1Password CLI will be
     # automatically installed and configured to use shell plugins
-    plugins = with pkgs; [
-      awscli2
-      cargo
-      wrangler
-    ];
+    plugins =
+      with pkgs;
+      lib.optionals isDarwin [ awscli2 ]
+      ++ [
+        cargo
+        wrangler
+      ];
   };
 
   # Without this, the shell plugins fail to unlock the vault and fall through to
