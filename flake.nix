@@ -61,7 +61,6 @@
     let
       overlays = [
         (final: prev: {
-          claude-code = llm-agents-nix.packages.${prev.stdenv.hostPlatform.system}.claude-code;
           hunk = llm-agents-nix.packages.${prev.stdenv.hostPlatform.system}.hunk;
         })
       ];

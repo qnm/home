@@ -77,6 +77,7 @@
     # As brew would update them by unninstalling and installing the newest
     # version, it could lead to data loss.
     casks = [
+      "claude-code@latest"
       "firefox"
       "1password"
       "steam"

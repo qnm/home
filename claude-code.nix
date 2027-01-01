@@ -13,7 +13,7 @@ in
   # Skills are cloned from their upstreams and wired up by ./skills.nix.
   programs.claude-code = {
     enable = true;
-    package = pkgs.claude-code;
+    package = null;
 
     settings = {
       enabledPlugins = {

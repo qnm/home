@@ -112,35 +112,12 @@ in
         '';
       };
 
-      claude-update = {
-        description = "Bump llm-agents.nix and switch, picking up the latest claude-code";
+      claude-update = lib.mkIf isDarwin {
+        description = "Update claude-code to the latest release";
         body = ''
-          set -l flake $HOME/Developer/qnm/home
-          if not test -d $flake
-              echo "claude-update: no flake at $flake"
-              return 1
-          end
-
           set -l before (claude --version 2>/dev/null)
-
-          pushd $flake
-          nix flake update llm-agents-nix
-          if test $status -ne 0
-              popd
-              return 1
-          end
-
-          if type -q darwin-rebuild
-              sudo darwin-rebuild switch --flake .#(hostname -s) $argv
-          else
-              home-manager switch -b backup --flake .#qnm $argv
-          end
-          set -l rc $status
-          popd
-          if test $rc -ne 0
-              return $rc
-          end
-
+          brew update; and brew upgrade --cask claude-code@latest
+          or return
           echo "claude-code: $before -> "(claude --version)
         '';
       };
