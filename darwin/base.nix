@@ -35,9 +35,16 @@
 
   system.defaults = {
     NSGlobalDomain = {
+      AppleInterfaceStyle = "Dark";
       ApplePressAndHoldEnabled = false;
     };
+    dock.autohide = true;
+    finder.FXPreferredViewStyle = "clmv";
+    WindowManager.EnableTiledWindowMargins = false;
+    ".GlobalPreferences"."com.apple.mouse.scaling" = 3.0;
   };
+
+  networking.applicationFirewall.enable = true;
 
   # hack in the obsidian cli
   programs.fish.shellAliases = {
