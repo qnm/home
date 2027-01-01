@@ -52,8 +52,6 @@
     with pkgs;
     [
       deno
-      nerd-fonts.fira-code
-      nerd-fonts.droid-sans-mono
       nerd-fonts.caskaydia-cove
       # llm
     ]

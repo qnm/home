@@ -7,6 +7,7 @@
   "Workspace.interfaceStyle": "useTheme",
   "Workspace.inactivePaneFadeMode": "both",
   "Workspace.tabIconTintMode": "off",
+  "Workspace.terminalFontName": "CaskaydiaCove Nerd Font Mono",
   "Workspace.terminalFontPointSize": 14,
   "Workspace.terminalUsesDisplayP3": false,
   "Workspace.usesStandardInactiveWindowPaneStyles": true,

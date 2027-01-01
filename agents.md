@@ -16,9 +16,6 @@ Three package sources, in order of preference: home-manager (nix) > nix-darwin >
 - `user.nix` — vscode, gh, bash, neovim, git, starship
 - `shell.nix` — 1password-shell-plugins, zsh, fish
 
-**Custom derivations:**
-- `openwhispr.nix` — custom package with its own derivation
-
 ## 2. Nix-Darwin (macOS system-level)
 
 - `darwin/base.nix` — system packages and Homebrew module config
