@@ -22,7 +22,7 @@
 
   programs.ghostty = {
     enable = true;
-    package = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin pkgs.ghostty-bin;
+    package = if pkgs.stdenv.hostPlatform.isDarwin then null else pkgs.ghostty;
     settings = {
       # theme is set by catppuccin/nix (see `catppuccin` in home.nix)
       font-family = "CaskaydiaCove Nerd Font Mono";
@@ -40,7 +40,7 @@
         "shift+enter=text:\\n"
       ];
     };
-    installVimSyntax = true;
+    installVimSyntax = pkgs.stdenv.hostPlatform.isLinux;
     enableFishIntegration = true;
   };
   # programs.goose-cli.enable = true;

@@ -41,6 +41,6 @@
     ];
 
     # Install manually: Xcode (xcode-select --install or App Store)
-    masApps = { };
+    masApps.Slack = 803453959;
   };
 }

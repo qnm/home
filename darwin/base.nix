@@ -69,7 +69,6 @@
     brews = [
       "yt-dlp"
       "mole"
-      "deepanshumishraa/tap/leaf"
       "ampcode/tap/ampcode"
     ];
 
@@ -90,6 +89,16 @@
       "bysiber/cleardisk/cleardisk"
       "grandperspective"
       "amp-app"
+      "antigravity"
+      "ghostty"
+      "handy"
+      "helium-browser"
+      "ladybird"
+      "monitorcontrol"
+      "obsidian"
+      "openvpn-connect"
+      "syncthing-app"
+      "vlc"
     ];
 
     taps = [
@@ -101,13 +110,12 @@
         name = "bysiber/cleardisk";
         trusted = true;
       }
-      {
-        name = "deepanshumishraa/tap";
-        trusted = true;
-      }
     ];
 
     # Install manually from App Store: Kagi
-    masApps = { };
+    masApps = {
+      "1Password for Safari" = 1569813296;
+      LocalSend = 1661733229;
+    };
   };
 }
