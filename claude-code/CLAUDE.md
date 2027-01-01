@@ -39,4 +39,5 @@ Contributors arrive with a narrow prompt, a few nearby files and no complete mod
 The vault is ~/Documents/codex. Its rules are in the "Agent memory (inbox)" section of its CLAUDE.md.
 When we decide something or learn something worth keeping, save it right away to ~/Documents/codex/inbox, named with today's date and a short title.
 Write what happened and where it came from. Never save passwords or keys.
+No work memory in the vault. Anything about an employer's code, systems, data, customers or people goes in that repo's Claude memory.
 Before a big job, read ~/Documents/codex/wiki/index.md and open the pages and inbox notes that match what we are about to do.

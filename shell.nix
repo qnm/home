@@ -1,15 +1,21 @@
 { pkgs, lib, ... }:
+let
+  inherit (pkgs.stdenv.hostPlatform) isDarwin;
+  conda = "/opt/homebrew/Caskroom/miniconda/base";
+in
 {
   programs._1password-shell-plugins = {
     # enable 1Password shell plugins for bash, zsh, and fish shell
     enable = true;
     # the specified packages as well as 1Password CLI will be
     # automatically installed and configured to use shell plugins
-    plugins = with pkgs; [
-      awscli2
-      cargo
-      wrangler
-    ];
+    plugins =
+      with pkgs;
+      lib.optionals isDarwin [ awscli2 ]
+      ++ [
+        cargo
+        wrangler
+      ];
   };
 
   # Without this, the shell plugins fail to unlock the vault and fall through to
@@ -23,9 +29,6 @@
 
   # hack for brew
   # https://discourse.nixos.org/t/brew-not-on-path-on-m1-mac/26770/3
-  #
-  # hack for conda
-  # copied from `conda init zsh`
   programs.zsh = {
     profileExtra = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin ''
       eval "$(/opt/homebrew/bin/brew shellenv zsh)"
@@ -36,20 +39,15 @@
         eval "$(/opt/homebrew/bin/brew shellenv)"
       fi
 
-      # >>> conda initialize >>>
-      # !! Contents within this block are managed by 'conda init' !!
-      __conda_setup="$('/opt/homebrew/Caskroom/miniconda/base/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
-      if [ $? -eq 0 ]; then
-          eval "$__conda_setup"
-      else
-          if [ -f "/opt/homebrew/Caskroom/miniconda/base/etc/profile.d/conda.sh" ]; then
-              . "/opt/homebrew/Caskroom/miniconda/base/etc/profile.d/conda.sh"
-          else
-              export PATH="/opt/homebrew/Caskroom/miniconda/base/bin:$PATH"
-          fi
-      fi
-      unset __conda_setup
-      # <<< conda initialize <<<
+      ${lib.optionalString isDarwin ''
+        typeset -U path
+        path=(${conda}/bin ${conda}/condabin $path)
+        conda() {
+          unfunction conda
+          eval "$(${conda}/bin/conda shell.zsh hook)"
+          conda "$@"
+        }
+      ''}
 
       export PKG_CONFIG_PATH=${pkgs.openssl.dev}/lib/pkgconfig
     '';
@@ -80,6 +78,15 @@
     ];
 
     functions = {
+      conda = lib.mkIf isDarwin {
+        description = "Load conda on first use";
+        body = ''
+          functions --erase conda
+          ${conda}/bin/conda shell.fish hook | source
+          conda $argv
+        '';
+      };
+
       nix-rebuild = {
         description = "Rebuild and switch nix-darwin configuration from this flake";
         body = ''
@@ -107,35 +114,12 @@
         '';
       };
 
-      claude-update = {
-        description = "Bump llm-agents.nix and switch, picking up the latest claude-code";
+      claude-update = lib.mkIf isDarwin {
+        description = "Update claude-code to the latest release";
         body = ''
-          set -l flake $HOME/Developer/qnm/home
-          if not test -d $flake
-              echo "claude-update: no flake at $flake"
-              return 1
-          end
-
           set -l before (claude --version 2>/dev/null)
-
-          pushd $flake
-          nix flake update llm-agents-nix
-          if test $status -ne 0
-              popd
-              return 1
-          end
-
-          if type -q darwin-rebuild
-              sudo darwin-rebuild switch --flake .#(hostname -s) $argv
-          else
-              home-manager switch -b backup --flake .#qnm $argv
-          end
-          set -l rc $status
-          popd
-          if test $rc -ne 0
-              return $rc
-          end
-
+          brew update; and brew upgrade --cask claude-code@latest
+          or return
           echo "claude-code: $before -> "(claude --version)
         '';
       };
@@ -194,26 +178,14 @@
           fenv source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
       end
 
-      # >>> conda initialize >>>
-      # !! Contents within this block are managed by 'conda init' !!
-      if test -f /opt/homebrew/Caskroom/miniconda/base/bin/conda
-          eval /opt/homebrew/Caskroom/miniconda/base/bin/conda "shell.fish" "hook" $argv | source
-      else
-          if test -f "/opt/homebrew/Caskroom/miniconda/base/etc/fish/conf.d/conda.fish"
-              . "/opt/homebrew/Caskroom/miniconda/base/etc/fish/conf.d/conda.fish"
-          else
-              fish_add_path "/opt/homebrew/Caskroom/miniconda/base/bin"
-          end
-      end
-      # <<< conda initialize <<<
+      ${lib.optionalString isDarwin ''
+        fish_add_path --global --path --move --prepend ${conda}/bin ${conda}/condabin
+      ''}
 
       set -x PKG_CONFIG_PATH "${pkgs.openssl.dev}/lib/pkgconfig" $PKG_CONFIG_PATH
 
       # set up cargo
       fish_add_path "$HOME/.cargo/bin/"
-
-      # set up direnv
-      direnv hook fish | source
 
       # set up fnm
       fnm env --use-on-cd | source

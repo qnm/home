@@ -12,11 +12,10 @@ let
   };
   androidPath = "$HOME/Library/Android/sdk";
 in
-{
+lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
   home.packages = with pkgs; [
     workorg
 
-    slack
     # watchman: install via Homebrew (folly fails to build on aarch64-darwin
     # in the pinned nixpkgs; missing memset-benchmark-darwin.patch)
     # android-studio won't run on m3
@@ -48,7 +47,6 @@ in
     libpq
 
     _1password-cli
-
   ];
 
   home.sessionPath = [

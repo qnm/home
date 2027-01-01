@@ -35,9 +35,16 @@
 
   system.defaults = {
     NSGlobalDomain = {
+      AppleInterfaceStyle = "Dark";
       ApplePressAndHoldEnabled = false;
     };
+    dock.autohide = true;
+    finder.FXPreferredViewStyle = "clmv";
+    WindowManager.EnableTiledWindowMargins = false;
+    ".GlobalPreferences"."com.apple.mouse.scaling" = 3.0;
   };
+
+  networking.applicationFirewall.enable = true;
 
   # hack in the obsidian cli
   programs.fish.shellAliases = {
@@ -54,15 +61,14 @@
     enable = true;
 
     onActivation = {
-      autoUpdate = true;
+      autoUpdate = false;
       cleanup = "zap";
-      upgrade = true;
+      upgrade = false;
     };
 
     brews = [
       "yt-dlp"
       "mole"
-      "deepanshumishraa/tap/leaf"
       "ampcode/tap/ampcode"
     ];
 
@@ -70,6 +76,7 @@
     # As brew would update them by unninstalling and installing the newest
     # version, it could lead to data loss.
     casks = [
+      "claude-code@latest"
       "firefox"
       "1password"
       "steam"
@@ -82,6 +89,16 @@
       "bysiber/cleardisk/cleardisk"
       "grandperspective"
       "amp-app"
+      "antigravity"
+      "ghostty"
+      "handy"
+      "helium-browser"
+      "ladybird"
+      "monitorcontrol"
+      "obsidian"
+      "openvpn-connect"
+      "syncthing-app"
+      "vlc"
     ];
 
     taps = [
@@ -93,13 +110,12 @@
         name = "bysiber/cleardisk";
         trusted = true;
       }
-      {
-        name = "deepanshumishraa/tap";
-        trusted = true;
-      }
     ];
 
     # Install manually from App Store: Kagi
-    masApps = { };
+    masApps = {
+      "1Password for Safari" = 1569813296;
+      LocalSend = 1661733229;
+    };
   };
 }
