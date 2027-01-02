@@ -1,4 +1,4 @@
-# Pop!_OS / COSMIC-only host settings, imported by `qnm@pop-os` in flake.nix.
+# COSMIC desktop settings, imported by `qnm@pop-os` in flake.nix.
 { ... }:
 
 {
