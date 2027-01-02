@@ -56,7 +56,6 @@
     ]
     ++ (lib.optionals pkgs.stdenv.hostPlatform.isLinux [
       # linux only
-      vscode
       dconf2nix
       flatpak
       _1password-cli

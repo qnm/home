@@ -79,6 +79,7 @@
     systemd.enable = false;
   };
   programs.zed-editor.package = null;
+  programs.vscode.package = null;
 
   # Use Omarchy's system mise (/usr/bin/mise) instead of installing a second
   # copy from nixpkgs (shared settings live in programs.nix).
