@@ -14,6 +14,16 @@ in
   # Skills are cloned from their upstreams and wired up by ./skills.nix.
   programs.mise.globalConfig.tools."npm:ccstatusline" = "2.2.34";
 
+  programs.fish.functions.claude-update = lib.mkIf isDarwin {
+    description = "Update claude-code to the latest release";
+    body = ''
+      set -l before (claude --version 2>/dev/null)
+      brew update; and brew upgrade --cask claude-code@latest
+      or return
+      echo "claude-code: $before -> "(claude --version)
+    '';
+  };
+
   programs.claude-code = {
     enable = true;
     package = null;

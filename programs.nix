@@ -76,8 +76,6 @@
       mouse-scroll-multiplier = 2;
       window-padding-balance = true;
       window-save-state = "always";
-      macos-titlebar-style = "transparent";
-      window-colorspace = "display-p3";
       keybind = [
         "shift+enter=text:\\n"
       ];
@@ -86,8 +84,7 @@
     enableFishIntegration = true;
   };
   # programs.goose-cli.enable = true;
-  # Zed binary comes from the `zed` Homebrew cask (see darwin/base.nix).
-  # Settings/keymap live as plain JSON in this repo and are symlinked into
+  # Zed settings/keymap live as plain JSON in this repo and are symlinked into
   # ~/.config/zed/ via mkOutOfStoreSymlink so Zed can write back to them.
   home.file.".config/zed/settings.json".source =
     config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Developer/qnm/home/zed/settings.json";

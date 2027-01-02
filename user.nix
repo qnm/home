@@ -10,7 +10,6 @@
       dbaeumer.vscode-eslint
       vscodevim.vim
       github.copilot
-      esbenp.prettier-vscode
     ];
 
     profiles.default.userSettings =

@@ -97,6 +97,7 @@
                       pi.homeModules.coding-agent
                       pi-catppuccin.homeManagerModules.default
                       ./home.nix
+                      ./darwin/home.nix
                     ];
                   };
                 backupFileExtension = "backup";
@@ -128,6 +129,7 @@
             pi.homeModules.coding-agent
             pi-catppuccin.homeManagerModules.default
             ./home.nix
+            ./cosmic.nix
           ];
           extraSpecialArgs = {
             inherit nixgl;

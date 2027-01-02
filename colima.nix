@@ -25,6 +25,17 @@ let
   };
 in
 lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+  home.packages = with pkgs; [
+    docker
+    docker-compose
+    docker-buildx
+  ];
+
+  home.sessionVariables = {
+    DOCKER_HOST = "unix://$HOME/.colima/default/docker.sock";
+    TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE = "/var/run/docker.sock";
+  };
+
   services.colima = {
     enable = true;
     package = colima;
