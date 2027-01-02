@@ -7,8 +7,8 @@
 }:
 
 {
-  # Desktop prefs for Omarchy: swap caps lock and left control, and
-  # content-following ("natural") scrolling carried over from macOS.
+  # Desktop prefs carried over from the macOS setup (see darwin/base.nix):
+  # caps lock as control, and content-following ("natural") scrolling.
   #
   # `hypr/input.lua` is Omarchy's user-override file: it is loaded after
   # Omarchy's defaults, so only the keys set here change. Taking the file over
@@ -20,8 +20,8 @@
     text = ''
       hl.config({
         input = {
-          -- swap caps lock and left control
-          kb_options = "ctrl:swapcaps",
+          -- caps lock -> control (macOS remapCapsLockToControl)
+          kb_options = "ctrl:nocaps",
 
           -- scroll like content, not like a viewport
           -- (macOS unnaturalscrollwheels)
