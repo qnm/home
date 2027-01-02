@@ -15,7 +15,7 @@ ref='op://Private/Deepinfra API/credential'
 out="$HOME/.config/pi/deepinfra.key"
 runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 
-app_pid=$(pgrep -f '^/opt/1Password/1password$' | head -n 1 || true)
+app_pid=$(pgrep -af '^/opt/1Password/1password($| )' | grep -v -- ' --type=' | sed -n '1s/ .*//p' || true)
 if [ -z "$app_pid" ]; then
   echo "1Password is not running; start it and unlock before fetching the key" >&2
   exit 1
@@ -32,6 +32,7 @@ case "$scope" in
 esac
 
 umask 077
+mkdir -p "$(dirname "$out")"
 tmp="$out.new.$$"
 
 /usr/bin/pkexec /bin/sh -c '
