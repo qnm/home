@@ -45,8 +45,6 @@ lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       adapters.dbt-snowflake
     ]))
     libpq
-
-    _1password-cli
   ];
 
   home.sessionPath = [
