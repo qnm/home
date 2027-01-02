@@ -13,6 +13,7 @@ in
     ./user.nix
     ./aliases.nix
     ./programs.nix
+    ./zed.nix
     ./claude-code.nix
     ./skills.nix
     ./memwatch.nix
