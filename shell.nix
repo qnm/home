@@ -1,21 +1,14 @@
-{ pkgs, lib, ... }:
-let
-  inherit (pkgs.stdenv.hostPlatform) isDarwin;
-  conda = "/opt/homebrew/Caskroom/miniconda/base";
-in
+{ pkgs, ... }:
 {
   programs._1password-shell-plugins = {
     # enable 1Password shell plugins for bash, zsh, and fish shell
     enable = true;
     # the specified packages as well as 1Password CLI will be
     # automatically installed and configured to use shell plugins
-    plugins =
-      with pkgs;
-      lib.optionals isDarwin [ awscli2 ]
-      ++ [
-        cargo
-        wrangler
-      ];
+    plugins = with pkgs; [
+      cargo
+      wrangler
+    ];
   };
 
   # Without this, the shell plugins fail to unlock the vault and fall through to
@@ -27,27 +20,8 @@ in
   programs.zsh.enableCompletion = true;
   programs.zsh.enable = true;
 
-  # hack for brew
-  # https://discourse.nixos.org/t/brew-not-on-path-on-m1-mac/26770/3
   programs.zsh = {
-    profileExtra = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin ''
-      eval "$(/opt/homebrew/bin/brew shellenv zsh)"
-    '';
-
     initContent = ''
-      ${lib.optionalString isDarwin ''
-        if [[ $(uname -m) == 'arm64' ]]; then
-          eval "$(/opt/homebrew/bin/brew shellenv)"
-        fi
-        typeset -U path
-        path=(${conda}/bin ${conda}/condabin $path)
-        conda() {
-          unfunction conda
-          eval "$(${conda}/bin/conda shell.zsh hook)"
-          conda "$@"
-        }
-      ''}
-
       export PKG_CONFIG_PATH=${pkgs.openssl.dev}/lib/pkgconfig
     '';
   };
@@ -77,15 +51,6 @@ in
     ];
 
     functions = {
-      conda = lib.mkIf isDarwin {
-        description = "Load conda on first use";
-        body = ''
-          functions --erase conda
-          ${conda}/bin/conda shell.fish hook | source
-          conda $argv
-        '';
-      };
-
       nix-rebuild = {
         description = "Rebuild and switch nix-darwin configuration from this flake";
         body = ''
@@ -110,16 +75,6 @@ in
           end
           echo "Store size after:"
           du -sh /nix/store 2>/dev/null
-        '';
-      };
-
-      claude-update = lib.mkIf isDarwin {
-        description = "Update claude-code to the latest release";
-        body = ''
-          set -l before (claude --version 2>/dev/null)
-          brew update; and brew upgrade --cask claude-code@latest
-          or return
-          echo "claude-code: $before -> "(claude --version)
         '';
       };
 
@@ -167,19 +122,10 @@ in
     };
 
     shellInit = ''
-      if test -d /opt/homebrew
-          # Homebrew is installed on MacOS
-          /opt/homebrew/bin/brew shellenv | source
-      end
-
       # nix
       if test -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
           fenv source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
       end
-
-      ${lib.optionalString isDarwin ''
-        fish_add_path --global --path --move --prepend ${conda}/bin ${conda}/condabin
-      ''}
 
       set -x PKG_CONFIG_PATH "${pkgs.openssl.dev}/lib/pkgconfig" $PKG_CONFIG_PATH
 

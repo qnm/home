@@ -97,6 +97,7 @@
                       pi.homeModules.coding-agent
                       pi-catppuccin.homeManagerModules.default
                       ./home.nix
+                      ./darwin/home.nix
                     ];
                   };
                 backupFileExtension = "backup";

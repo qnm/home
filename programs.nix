@@ -79,10 +79,6 @@
       keybind = [
         "shift+enter=text:\\n"
       ];
-    }
-    // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-      macos-titlebar-style = "transparent";
-      window-colorspace = "display-p3";
     };
     installVimSyntax = pkgs.stdenv.hostPlatform.isLinux;
     enableFishIntegration = true;
