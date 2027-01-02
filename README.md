@@ -60,7 +60,7 @@ On `omarchy` (Omarchy 4.6.x):
 * [omarchy.nix](omarchy.nix) keeps Omarchy's bash layer (`/usr/share/omarchy/default/bash/env-bootstrap` + `default/bash/rc`) and system `mise` (`/usr/bin/mise`, `package = null`, `mutableSettings = true` writing to `~/.config/mise/conf.d/50-home-manager.toml`). Activation runs `mise install` without pruning.
 * Work config (`work.nix`, work `pi` packages, work Claude plugins/marketplaces, `workorg`, and `qnm/skills`) is excluded. Do not create `~/.config/work-org`.
 * If an existing `~/.claude/CLAUDE.md` symlink (from Omarchy's template) blocks activation, move it aside first (`mv ~/.claude/CLAUDE.md ~/.claude/CLAUDE.md.backup`).
-* Run `pi-deepinfra-key` from a desktop terminal to populate `~/.config/pi/deepinfra.key` from 1Password (`pkexec` + 1Password approval prompt).
+* Run `pi-deepinfra-key` from a desktop terminal to populate `~/.config/pi/deepinfra.key` from 1Password (1Password approval prompt).
 
 `.#home-manager` is an `apps` output pinned to the flake's `home-manager`
 input (`release-26.11`, matching `nixpkgs`), so the switch does not pull

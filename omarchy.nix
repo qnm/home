@@ -80,6 +80,11 @@
   programs.zed-editor.package = null;
   programs.vscode.package = null;
 
+  # Use Omarchy's system 1Password CLI (/usr/bin/op) instead of nixpkgs' copy:
+  # the Linux desktop app rejects CLI connections unless the binary is setgid
+  # `onepassword-cli`, which /nix/store paths cannot carry.
+  programs._1password-shell-plugins.package = null;
+
   # Use Omarchy's system mise (/usr/bin/mise) instead of installing a second
   # copy from nixpkgs (shared settings live in programs.nix).
   #
@@ -99,6 +104,7 @@
     globalConfig.bootstrap.packages = {
       "pacman:antigravity" = "latest";
       "pacman:antigravity-cli" = "latest";
+      "pacman:1password-cli" = "latest";
       "pacman:ghostty" = "latest";
       "pacman:zed" = "latest";
       "pacman:visual-studio-code-bin" = "latest";
@@ -136,10 +142,7 @@
   # pi-deepinfra falls back to that when auth.json holds no stored credential.
   #
   # `pi-deepinfra-key` refills the file from the `Deepinfra API` API-credential
-  # item in 1Password. It cannot just call `op read`: 1Password's CLI must run
-  # inside the desktop app's own systemd scope, and uwsm gives every app its
-  # own, so the app answers "peer was not in the correct application group".
-  # The script re-enters the app's cgroup via pkexec and reads the key there.
+  # item in 1Password via the system `/usr/bin/op` binary.
   programs.pi.coding-agent.environment = {
     DEEPINFRA_API_KEY.file = "${config.home.homeDirectory}/.config/pi/deepinfra.key";
   };
@@ -150,13 +153,8 @@
       runtimeInputs = with pkgs; [
         coreutils
         curl
-        gnugrep
-        gnused
       ];
       text = builtins.readFile ./bin/pi-deepinfra-key;
-      # SC2016: the `$1`-style arguments inside the single-quoted pkexec payload
-      # belong to the shell it spawns, not to this script.
-      excludeShellChecks = [ "SC2016" ];
     })
   ];
 }
