@@ -70,9 +70,8 @@
   programs.starship.enableBashIntegration = false;
 
   # Use Omarchy/Arch's native GUI binaries for GPU apps so they link against
-  # the system glibc and NVIDIA driver without nixGL version drift.
-  # Ghostty is already preinstalled at /usr/bin/ghostty; install Zed with
-  # `sudo pacman -S --needed zed`.
+  # the system glibc and NVIDIA driver without nixGL version drift. Declared
+  # below under programs.mise.globalConfig.bootstrap.packages.
   programs.ghostty = {
     package = null;
     installVimSyntax = false;
@@ -97,7 +96,31 @@
     enableZshIntegration = false;
     enableFishIntegration = false;
     enableNushellIntegration = false;
+    globalConfig.bootstrap.packages = {
+      "pacman:ghostty" = "latest";
+      "pacman:zed" = "latest";
+      "pacman:visual-studio-code-bin" = "latest";
+    };
   };
+
+  # Ensure declared pacman bootstrap packages are present. Apply only when
+  # attached to a TTY so non-interactive SSH switches never hang on sudo.
+  home.activation.miseBootstrapPackages =
+    lib.hm.dag.entryAfter [ "linkGeneration" "miseMutableConfig" ]
+      ''
+        if [ -x /usr/bin/mise ] && [ -x /usr/bin/pacman ]; then
+          status_out=$(NO_COLOR=1 PATH="/usr/bin:$PATH" /usr/bin/mise bootstrap packages status 2>/dev/null || true)
+          if [ -n "$status_out" ] && printf '%s\n' "$status_out" | ${pkgs.gnugrep}/bin/grep -qv 'installed$'; then
+            if [ -t 0 ]; then
+              PATH="/usr/bin:$PATH" run /usr/bin/mise bootstrap packages apply \
+                || echo "mise: bootstrap packages apply failed, switch again or run it manually"
+            else
+              echo "mise: missing bootstrap packages; run 'mise bootstrap packages apply':" >&2
+              printf '%s\n' "$status_out" >&2
+            fi
+          fi
+        fi
+      '';
 
   # Activate Omarchy's system mise in fish shells.
   programs.fish.interactiveShellInit = ''
