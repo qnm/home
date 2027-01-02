@@ -36,18 +36,31 @@ non-NixOS host with the standard Nix installer (Omarchy, Crostini).
 
 Prerequisites:
 
-* Nix with flakes enabled — https://nixos.org/download
-* Git, and GitHub auth for the private [qnm/skills](https://github.com/qnm/skills) checkout. The checkout is cloned through `gh` (keyring auth), so `gh auth login` is enough.
-* 1Password desktop app → Settings → Developer: enable **"Integrate with 1Password CLI"**, as on macOS. Needed by the `_1password-shell-plugins` wrappers for `gh`, `aws`, etc., but *not* for the skills checkout.
+* Nix with flakes enabled — https://nixos.org/download. The official multi-user installer does not enable flakes by default:
+  ```
+  echo 'experimental-features = nix-command flakes' | sudo tee -a /etc/nix/nix.conf
+  sudo systemctl restart nix-daemon
+  ```
+* Git. GitHub auth (`gh auth login`) is only needed on hosts that enable `qnm.skills.enable` (for the private [qnm/skills](https://github.com/qnm/skills) checkout); `omarchy` disables it (`qnm.skills.enable = false`).
+* 1Password desktop app → Settings → Developer: enable **"Integrate with 1Password CLI"**, as on macOS. Needed by the `_1password-shell-plugins` wrappers for `gh`, `cargo`, `wrangler`, etc.
 
-Then:
+Then (keep the checkout at `~/Developer/qnm/home` — several modules use `mkOutOfStoreSymlink` to that path):
 
 ```
-gh repo clone qnm/home
-cd home
+mkdir -p ~/Developer/qnm
+git clone https://github.com/qnm/home.git ~/Developer/qnm/home
+cd ~/Developer/qnm/home
 sudo ./setup-nix-caches.sh
+nix run .#home-manager -- build --flake .#"qnm@omarchy"
 nix run .#home-manager -- switch -b backup --flake .#"qnm@omarchy"
 ```
+
+On `omarchy` (Omarchy 4.6.x):
+
+* [omarchy.nix](omarchy.nix) keeps Omarchy's bash layer (`/usr/share/omarchy/default/bash/env-bootstrap` + `default/bash/rc`) and system `mise` (`/usr/bin/mise`, `package = null`, `mutableSettings = true` writing to `~/.config/mise/conf.d/50-home-manager.toml`). Activation runs `mise install` without pruning.
+* Work config (`work.nix`, work `pi` packages, work Claude plugins/marketplaces, `workorg`, and `qnm/skills`) is excluded. Do not create `~/.config/work-org`.
+* If an existing `~/.claude/CLAUDE.md` symlink (from Omarchy's template) blocks activation, move it aside first (`mv ~/.claude/CLAUDE.md ~/.claude/CLAUDE.md.backup`).
+* Run `pi-deepinfra-key` from a desktop terminal to populate `~/.config/pi/deepinfra.key` from 1Password (`pkexec` + 1Password approval prompt).
 
 `.#home-manager` is an `apps` output pinned to the flake's `home-manager`
 input (`release-26.11`, matching `nixpkgs`), so the switch does not pull
@@ -91,6 +104,9 @@ a `skills-patch link`, never a rebuild. `darwin-rebuild` is only needed if
 `skills.nix` itself changes. See that repo's `update-skills` and
 `patch-a-skill` skills for the procedures.
 
+Hosts that should not pull `qnm/skills` can set `qnm.skills.enable = false`
+(used by [omarchy.nix](omarchy.nix)).
+
 `skills-patch` verbs: `status`, `link` to rewrite the symlinks, `apply` to
 replay patches, `capture` to compile local edits back into patches, `reset` to
 discard them.
@@ -102,7 +118,8 @@ reset, and a repo that cannot be fetched warns instead of failing the rebuild.
 
 The name of the GitHub org for work repos is not in this repository. The work
 folder is `~/Developer/<org>`, and the git config, the Claude Code settings and
-the token hook all look the org up with `workorg`.
+the token hook all look the org up with `workorg`. This only applies on
+darwin/work hosts — do not create `~/.config/work-org` on `omarchy`.
 
 Before the first switch, add it on each machine, replacing `<org>`:
 
