@@ -73,7 +73,11 @@
   # the system glibc and NVIDIA driver without nixGL version drift.
   # Ghostty is already preinstalled at /usr/bin/ghostty; install Zed with
   # `sudo pacman -S --needed zed`.
-  programs.ghostty.package = null;
+  programs.ghostty = {
+    package = null;
+    installVimSyntax = false;
+    systemd.enable = false;
+  };
   programs.zed-editor.package = null;
 
   # Use Omarchy's system mise (/usr/bin/mise) instead of installing a second

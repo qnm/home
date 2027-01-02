@@ -80,7 +80,7 @@
         "shift+enter=text:\\n"
       ];
     };
-    installVimSyntax = pkgs.stdenv.hostPlatform.isLinux;
+    installVimSyntax = lib.mkDefault pkgs.stdenv.hostPlatform.isLinux;
     enableFishIntegration = true;
   };
   # programs.goose-cli.enable = true;
