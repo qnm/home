@@ -34,9 +34,6 @@
       settings = {
         experimental = true;
       };
-      tools = {
-        "npm:ccstatusline" = "2.2.34";
-      };
     };
   };
 

@@ -12,6 +12,8 @@ let
 in
 {
   # Skills are cloned from their upstreams and wired up by ./skills.nix.
+  programs.mise.globalConfig.tools."npm:ccstatusline" = "2.2.34";
+
   programs.claude-code = {
     enable = true;
     package = null;
