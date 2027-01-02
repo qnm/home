@@ -15,6 +15,7 @@ in
     ./programs.nix
     ./zed.nix
     ./claude-code.nix
+    ./antigravity.nix
     ./skills.nix
     ./memwatch.nix
     ./heavylock.nix
