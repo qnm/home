@@ -58,7 +58,6 @@
       # linux only
       dconf2nix
       flatpak
-      _1password-cli
       # 1password-gui
       # pkgs.gnome-tweaks
       # pkgs.gnome-keyring
