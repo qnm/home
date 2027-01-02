@@ -109,6 +109,7 @@ in
       "grandperspective"
       "amp-app"
       "antigravity"
+      "antigravity-cli"
       "ghostty"
       "handy"
       "helium-browser"

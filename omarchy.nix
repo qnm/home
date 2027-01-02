@@ -97,6 +97,8 @@
     enableFishIntegration = false;
     enableNushellIntegration = false;
     globalConfig.bootstrap.packages = {
+      "pacman:antigravity" = "latest";
+      "pacman:antigravity-cli" = "latest";
       "pacman:ghostty" = "latest";
       "pacman:zed" = "latest";
       "pacman:visual-studio-code-bin" = "latest";
