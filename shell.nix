@@ -187,8 +187,10 @@ in
       # set up cargo
       fish_add_path "$HOME/.cargo/bin/"
 
-      # set up fnm
-      fnm env --use-on-cd | source
+      # set up fnm (installed via work.nix on darwin)
+      if type -q fnm
+          fnm env --use-on-cd | source
+      end
     '';
   };
 }
