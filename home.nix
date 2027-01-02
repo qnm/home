@@ -29,7 +29,6 @@ in
     ./fnox.nix
     ./colima.nix
     ./rex.nix
-    ./hunk.nix
     ./agents-status.nix
     ./blood.nix
   ];

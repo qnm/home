@@ -9,6 +9,9 @@ let
   rex = "${config.home.homeDirectory}/.local/bin/rex";
 in
 lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+  home.packages = [ pkgs.hunk ];
+  home.file.".config/rex/hunk".source = ./hunk;
+
   targets.darwin.defaults.${domain} = builtins.fromJSON (builtins.readFile ./rex/defaults.json);
 
   home.activation.rexThemes = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
