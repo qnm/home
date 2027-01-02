@@ -1,0 +1,42 @@
+{
+  "modes": [
+    {
+      "uid": "ca76cd42-ed04-4a6a-86ad-98b438966215",
+      "name": "Mini-ITX Quiet",
+      "all_device_settings": {
+        "d2ebdea8f429bc51544a9b6af0bc8e6bf91b50ad07bd846dd1c798f982f3bd29": {
+          "fan1": {
+            "channel_name": "fan1",
+            "profile_uid": "e87a70ee-3608-57c8-a4c5-670416b38cfc"
+          },
+          "fan2": {
+            "channel_name": "fan2",
+            "profile_uid": "e87a70ee-3608-57c8-a4c5-670416b38cfc"
+          }
+        }
+      }
+    },
+    {
+      "uid": "39f1e21e-ebea-4f02-a0eb-477dd0fd7127",
+      "name": "Mini-ITX Gaming",
+      "all_device_settings": {
+        "d2ebdea8f429bc51544a9b6af0bc8e6bf91b50ad07bd846dd1c798f982f3bd29": {
+          "fan1": {
+            "channel_name": "fan1",
+            "profile_uid": "e88d1345-5391-5b83-8dbd-3d457ff2b6f6"
+          },
+          "fan2": {
+            "channel_name": "fan2",
+            "profile_uid": "e88d1345-5391-5b83-8dbd-3d457ff2b6f6"
+          }
+        }
+      }
+    }
+  ],
+  "order": [
+    "ca76cd42-ed04-4a6a-86ad-98b438966215",
+    "39f1e21e-ebea-4f02-a0eb-477dd0fd7127"
+  ],
+  "current_active_mode": "39f1e21e-ebea-4f02-a0eb-477dd0fd7127",
+  "previous_active_mode": null
+}

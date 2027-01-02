@@ -1,0 +1,88 @@
+{
+  "alerts": [
+    {
+      "uid": "2756fc61-a0c5-5326-9d21-4ccf59c5baef",
+      "name": "GPU Hot",
+      "channel_source": {
+        "device_uid": "d2ebdea8f429bc51544a9b6af0bc8e6bf91b50ad07bd846dd1c798f982f3bd29",
+        "channel_name": "GPU Temp",
+        "channel_metric": "Temp"
+      },
+      "channel_sources": [
+        {
+          "device_uid": "d2ebdea8f429bc51544a9b6af0bc8e6bf91b50ad07bd846dd1c798f982f3bd29",
+          "channel_name": "GPU Temp",
+          "channel_metric": "Temp"
+        }
+      ],
+      "min": 0.0,
+      "max": 83.0,
+      "state": "Inactive",
+      "warmup_duration": 5.0,
+      "cooldown_duration": 0.0,
+      "repeat_interval": 0.0,
+      "enabled": true,
+      "silenced_until": null,
+      "desktop_notify": true,
+      "desktop_notify_recovery": true,
+      "desktop_notify_audio": false,
+      "shutdown_on_activation": false
+    },
+    {
+      "uid": "8aa846fa-d9ec-5089-a5ee-2da5eb3e9df8",
+      "name": "GPU Hotspot High",
+      "channel_source": {
+        "device_uid": "d2ebdea8f429bc51544a9b6af0bc8e6bf91b50ad07bd846dd1c798f982f3bd29",
+        "channel_name": "GPU Temp Hotspot",
+        "channel_metric": "Temp"
+      },
+      "channel_sources": [
+        {
+          "device_uid": "d2ebdea8f429bc51544a9b6af0bc8e6bf91b50ad07bd846dd1c798f982f3bd29",
+          "channel_name": "GPU Temp Hotspot",
+          "channel_metric": "Temp"
+        }
+      ],
+      "min": 0.0,
+      "max": 98.0,
+      "state": "Inactive",
+      "warmup_duration": 5.0,
+      "cooldown_duration": 0.0,
+      "repeat_interval": 0.0,
+      "enabled": true,
+      "silenced_until": null,
+      "desktop_notify": true,
+      "desktop_notify_recovery": true,
+      "desktop_notify_audio": false,
+      "shutdown_on_activation": false
+    },
+    {
+      "uid": "59267136-6f0e-51ce-8681-04a24afbf283",
+      "name": "CPU Hot",
+      "channel_source": {
+        "device_uid": "7b2605565e47189c6582b85d4f9e6fb1eadf79e81d02faa9d31e43b44ca0172c",
+        "channel_name": "temp1",
+        "channel_metric": "Temp"
+      },
+      "channel_sources": [
+        {
+          "device_uid": "7b2605565e47189c6582b85d4f9e6fb1eadf79e81d02faa9d31e43b44ca0172c",
+          "channel_name": "temp1",
+          "channel_metric": "Temp"
+        }
+      ],
+      "min": 0.0,
+      "max": 88.0,
+      "state": "Inactive",
+      "warmup_duration": 5.0,
+      "cooldown_duration": 0.0,
+      "repeat_interval": 0.0,
+      "enabled": true,
+      "silenced_until": null,
+      "desktop_notify": true,
+      "desktop_notify_recovery": true,
+      "desktop_notify_audio": false,
+      "shutdown_on_activation": false
+    }
+  ]
+}
