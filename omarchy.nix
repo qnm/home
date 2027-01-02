@@ -94,10 +94,15 @@
         experimental = true;
       };
       # Declare global mise tools here (native backends or `nix:<attr>`).
-      # Leave empty until you decide which packages to move off home.nix.
-      tools = { };
+      tools = {
+        "npm:ccstatusline" = "2.2.34";
+      };
     };
   };
+
+  # Run ccstatusline from mise's shim instead of spawning bunx on every refresh.
+  programs.claude-code.settings.statusLine.command =
+    lib.mkForce "${config.home.homeDirectory}/.local/share/mise/shims/ccstatusline";
 
   # Activate Omarchy's system mise in fish shells.
   programs.fish.interactiveShellInit = ''
@@ -112,7 +117,13 @@
   # sessions do not lose binaries underneath them.
   home.activation.miseInstall = lib.hm.dag.entryAfter [ "linkGeneration" "miseMutableConfig" ] ''
     if [ -x /usr/bin/mise ]; then
-      run /usr/bin/mise install || echo "mise: install failed, switch again to retry"
+      PATH="${
+        lib.makeBinPath [
+          pkgs.nodejs_22
+          pkgs.bun
+        ]
+      }:$PATH" \
+        run /usr/bin/mise install || echo "mise: install failed, switch again to retry"
     fi
   '';
 
