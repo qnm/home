@@ -1,10 +1,10 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
   # On macOS, Zed comes from the `zed` Homebrew cask (see darwin/base.nix).
   # Theme light/dark comes from catppuccin/nix.
   programs.zed-editor = {
     enable = true;
-    package = if pkgs.stdenv.hostPlatform.isDarwin then null else pkgs.zed-editor;
+    package = lib.mkDefault (if pkgs.stdenv.hostPlatform.isDarwin then null else pkgs.zed-editor);
     mutableUserSettings = true;
     mutableUserKeymaps = true;
     extensions = [

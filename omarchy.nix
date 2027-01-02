@@ -69,6 +69,13 @@
   # using ~/.config/starship.toml, so skip HM's duplicate bash hook.
   programs.starship.enableBashIntegration = false;
 
+  # Use Omarchy/Arch's native GUI binaries for GPU apps so they link against
+  # the system glibc and NVIDIA driver without nixGL version drift.
+  # Ghostty is already preinstalled at /usr/bin/ghostty; install Zed with
+  # `sudo pacman -S --needed zed`.
+  programs.ghostty.package = null;
+  programs.zed-editor.package = null;
+
   # Use Omarchy's system mise (/usr/bin/mise) instead of installing a second
   # copy from nixpkgs (shared settings live in programs.nix).
   #

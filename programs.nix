@@ -64,7 +64,7 @@
 
   programs.ghostty = {
     enable = true;
-    package = if pkgs.stdenv.hostPlatform.isDarwin then null else pkgs.ghostty;
+    package = lib.mkDefault (if pkgs.stdenv.hostPlatform.isDarwin then null else pkgs.ghostty);
     settings = {
       # theme is set by catppuccin/nix (see `catppuccin` in home.nix)
       font-family = "CaskaydiaCove Nerd Font Mono";
