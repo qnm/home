@@ -84,10 +84,4 @@
     enableFishIntegration = true;
   };
   # programs.goose-cli.enable = true;
-  # Zed settings/keymap live as plain JSON in this repo and are symlinked into
-  # ~/.config/zed/ via mkOutOfStoreSymlink so Zed can write back to them.
-  home.file.".config/zed/settings.json".source =
-    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Developer/qnm/home/zed/settings.json";
-  home.file.".config/zed/keymap.json".source =
-    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Developer/qnm/home/zed/keymap.json";
 }
