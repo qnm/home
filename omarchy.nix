@@ -1,5 +1,10 @@
 # Omarchy-only host settings, imported by the `qnm@omarchy` entry in flake.nix.
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   # Desktop prefs carried over from the macOS setup (see darwin/base.nix):
@@ -30,16 +35,76 @@
     '';
   };
 
-  # Omarchy declares pi in /etc/mise/conf.d/omarchy-tools.toml, so mise's shim
-  # would shadow the home-manager wrapper above (and its env export). Disable
-  # the mise copy: the shim then falls through to ~/.nix-profile/bin/pi.
-  xdg.configFile."mise/config.toml" = {
-    force = true;
-    text = ''
-      [settings]
-      disable_tools = ["pi"]
+  # No work skills on this machine.
+  qnm.skills.enable = false;
+
+  # Omarchy 4.6.x loads its environment from /usr/share/omarchy/default/bash/.
+  # Keep env-bootstrap before HM's interactive return so non-interactive SSH
+  # shells still get OMARCHY_PATH and mise shims, then source Nix and Omarchy's
+  # interactive rc (aliases, functions, cached starship/zoxide, mise activate).
+  programs.bash = {
+    bashrcExtra = ''
+      [[ -r /usr/share/omarchy/default/bash/env-bootstrap ]] && source /usr/share/omarchy/default/bash/env-bootstrap
+      if [[ -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]]; then
+        source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+      fi
+    '';
+
+    initExtra = ''
+      [[ -r "''${OMARCHY_PATH:-/usr/share/omarchy}/default/bash/rc" ]] && source "''${OMARCHY_PATH:-/usr/share/omarchy}/default/bash/rc"
     '';
   };
+
+  # Omarchy's default/bash/init already initializes starship (with caching)
+  # using ~/.config/starship.toml, so skip HM's duplicate bash hook.
+  programs.starship.enableBashIntegration = false;
+
+  # Use Omarchy's system mise (/usr/bin/mise) instead of installing a second
+  # copy from nixpkgs. mutableSettings writes HM's fragment to
+  # ~/.config/mise/conf.d/50-home-manager.toml so `mise use --global` keeps
+  # working on ~/.config/mise/config.toml.
+  #
+  # Note: Omarchy 4.6.x no longer declares pi in
+  # /etc/mise/conf.d/omarchy-tools.toml, so the old disable_tools = ["pi"]
+  # override is gone. Omarchy's /etc/mise/conf.d/omarchy.toml keeps
+  # upgrade.auto_prune = false and hook_env.cache_ttl = "5s".
+  programs.mise = {
+    enable = true;
+    package = null;
+    mutableSettings = true;
+    # Disable HM's generated shell integrations to avoid warnings with
+    # package = null; Omarchy's bash init activates mise for bash, and fish is
+    # activated below.
+    enableBashIntegration = false;
+    enableZshIntegration = false;
+    enableFishIntegration = false;
+    enableNushellIntegration = false;
+    globalConfig = {
+      settings = {
+        experimental = true;
+      };
+      # Declare global mise tools here (native backends or `nix:<attr>`).
+      # Leave empty until you decide which packages to move off home.nix.
+      tools = { };
+    };
+  };
+
+  # Activate Omarchy's system mise in fish shells.
+  programs.fish.interactiveShellInit = ''
+    if test -x /usr/bin/mise
+      /usr/bin/mise activate fish | source
+    end
+  '';
+
+  # Mirror nix-darwin's homebrew activation: sync declared global mise tools
+  # after linkGeneration and miseMutableConfig have placed the config files.
+  # Do not prune here — Omarchy sets upgrade.auto_prune = false so running
+  # sessions do not lose binaries underneath them.
+  home.activation.miseInstall = lib.hm.dag.entryAfter [ "linkGeneration" "miseMutableConfig" ] ''
+    if [ -x /usr/bin/mise ]; then
+      run /usr/bin/mise install || echo "mise: install failed, switch again to retry"
+    fi
+  '';
 
   # pi's DeepInfra credential, read at launch from a 0600 file outside the
   # store. pi.nix exports `DEEPINFRA_API_KEY` from it before exec'ing pi, and

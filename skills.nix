@@ -164,40 +164,49 @@ let
 
   gitBin = "${pkgs.git}/bin/git";
   ghBin = "${pkgs.gh}/bin/gh";
+  cfg = config.qnm.skills;
 in
 {
-  home.packages = [ skills-link ];
+  options.qnm.skills.enable = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Clone and link agent skills from private qnm/skills.";
+  };
 
-  # pi discovers skills from a directory at run time, so it needs no eval-time
-  # list and stays in step without a rebuild.
-  programs.pi.coding-agent.settings.skills = [ claude ];
+  config = lib.mkIf cfg.enable {
+    home.packages = [ skills-link ];
 
-  # Runs after linkGeneration, because ~/.claude/skills is no longer a
-  # home.file set: linking earlier would have this generation's links removed
-  # as the previous generation's are cleaned up. A repo that cannot be fetched
-  # warns rather than failing the whole activation.
-  home.activation.skills = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    # gh shells out to git (and its credential helper to gh) by name, and the
-    # activation environment does not carry the home profile's bin.
-    export PATH=${pkgs.git}/bin:${pkgs.gh}/bin:$PATH
+    # pi discovers skills from a directory at run time, so it needs no eval-time
+    # list and stays in step without a rebuild.
+    programs.pi.coding-agent.settings.skills = [ claude ];
 
-    if [ ! -d ${lib.escapeShellArg repo}/.git ]; then
-      $DRY_RUN_CMD mkdir -p "$(dirname ${lib.escapeShellArg repo})"
-      # qnm/skills is private. Clone through gh, which reads ~/.config/gh,
-      # rather than git's credential helper: the latter is the 1Password-backed
-      # gh-op wrapper, which needs the desktop app integration (often absent on
-      # a fresh Linux box). Submodules are public, so git can fetch them without
-      # credentials.
-      $DRY_RUN_CMD ${ghBin} repo clone qnm/skills ${lib.escapeShellArg repo} -- --quiet --recurse-submodules \
-        || echo "skills: cannot clone qnm/skills, ~/.claude/skills will be empty"
-    fi
+    # Runs after linkGeneration, because ~/.claude/skills is no longer a
+    # home.file set: linking earlier would have this generation's links removed
+    # as the previous generation's are cleaned up. A repo that cannot be fetched
+    # warns rather than failing the whole activation.
+    home.activation.skills = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+      # gh shells out to git (and its credential helper to gh) by name, and the
+      # activation environment does not carry the home profile's bin.
+      export PATH=${pkgs.git}/bin:${pkgs.gh}/bin:$PATH
 
-    if [ -d ${lib.escapeShellArg repo}/.git ]; then
-      $DRY_RUN_CMD ${gitBin} -C ${lib.escapeShellArg repo} submodule update --init --quiet \
-        || echo "skills: cannot update submodules"
-      $DRY_RUN_CMD ${gitBin} -C ${lib.escapeShellArg repo} config core.hooksPath .githooks
-      $DRY_RUN_CMD ${skills-link}/bin/skills-link link \
-        || echo "skills: some skills could not be linked, run 'skills-link status'"
-    fi
-  '';
+      if [ ! -d ${lib.escapeShellArg repo}/.git ]; then
+        $DRY_RUN_CMD mkdir -p "$(dirname ${lib.escapeShellArg repo})"
+        # qnm/skills is private. Clone through gh, which reads ~/.config/gh,
+        # rather than git's credential helper: the latter is the 1Password-backed
+        # gh-op wrapper, which needs the desktop app integration (often absent on
+        # a fresh Linux box). Submodules are public, so git can fetch them without
+        # credentials.
+        $DRY_RUN_CMD ${ghBin} repo clone qnm/skills ${lib.escapeShellArg repo} -- --quiet --recurse-submodules \
+          || echo "skills: cannot clone qnm/skills, ~/.claude/skills will be empty"
+      fi
+
+      if [ -d ${lib.escapeShellArg repo}/.git ]; then
+        $DRY_RUN_CMD ${gitBin} -C ${lib.escapeShellArg repo} submodule update --init --quiet \
+          || echo "skills: cannot update submodules"
+        $DRY_RUN_CMD ${gitBin} -C ${lib.escapeShellArg repo} config core.hooksPath .githooks
+        $DRY_RUN_CMD ${skills-link}/bin/skills-link link \
+          || echo "skills: some skills could not be linked, run 'skills-link status'"
+      fi
+    '';
+  };
 }

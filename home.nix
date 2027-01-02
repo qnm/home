@@ -62,6 +62,8 @@ in
     "npm:@narumitw/pi-lsp"
     "npm:@narumitw/pi-github-pr"
     "npm:pi-deepinfra"
+  ]
+  ++ lib.optionals isDarwin [
     # work
     "npm:pi-linear"
     "npm:pi-pstack"
