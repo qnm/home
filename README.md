@@ -95,21 +95,19 @@ carries the local edits as patches. Nothing is vendored here: this repository
 is public.
 
 [skills.nix](skills.nix) holds no list of skills. It guarantees that checkout
-and its submodules are in place, then runs `skills-patch`, which applies the
-patches and writes `~/.claude/skills` from the manifest. pi is pointed at the
-same directory and discovers them at run time.
+and its submodules are in place, then runs `skills-link`, which writes
+`~/.claude/skills` from the manifest. pi is pointed at the same directory and
+discovers them at run time.
 
 So adding, renaming, patching or removing a skill is a change to that repo and
-a `skills-patch link`, never a rebuild. `darwin-rebuild` is only needed if
+a `skills-link link`, never a rebuild. `darwin-rebuild` is only needed if
 `skills.nix` itself changes. See that repo's `update-skills` and
 `patch-a-skill` skills for the procedures.
 
 Hosts that should not pull `qnm/skills` can set `qnm.skills.enable = false`
 (used by [omarchy.nix](omarchy.nix)).
 
-`skills-patch` verbs: `status`, `link` to rewrite the symlinks, `apply` to
-replay patches, `capture` to compile local edits back into patches, `reset` to
-discard them.
+`skills-link` verbs: `status` and `link` to rewrite the symlinks.
 
 A submodule with uncaptured edits is reported and left alone rather than being
 reset, and a repo that cannot be fetched warns instead of failing the rebuild.

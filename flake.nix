@@ -128,6 +128,7 @@
             pi.homeModules.coding-agent
             pi-catppuccin.homeManagerModules.default
             ./home.nix
+            ./pop-os.nix
           ];
           extraSpecialArgs = {
             inherit nixgl;

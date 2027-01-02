@@ -35,11 +35,10 @@ in
     '';
 
     initContent = ''
-      if [[ $(uname -m) == 'arm64' ]]; then
-        eval "$(/opt/homebrew/bin/brew shellenv)"
-      fi
-
       ${lib.optionalString isDarwin ''
+        if [[ $(uname -m) == 'arm64' ]]; then
+          eval "$(/opt/homebrew/bin/brew shellenv)"
+        fi
         typeset -U path
         path=(${conda}/bin ${conda}/condabin $path)
         conda() {
