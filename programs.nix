@@ -20,6 +20,48 @@
   };
   programs.difftastic.enable = true;
 
+  # Shared mise config. On Omarchy, omarchy.nix sets package = null so the
+  # system /usr/bin/mise is used instead of pkgs.mise.
+  programs.mise = {
+    enable = true;
+    package = lib.mkDefault pkgs.mise;
+    mutableSettings = true;
+    enableBashIntegration = lib.mkDefault true;
+    enableZshIntegration = lib.mkDefault true;
+    enableFishIntegration = lib.mkDefault true;
+    enableNushellIntegration = lib.mkDefault false;
+    globalConfig = {
+      settings = {
+        experimental = true;
+      };
+    };
+  };
+
+  # Mirror nix-darwin's homebrew activation: sync declared global mise tools
+  # after linkGeneration and miseMutableConfig have placed the config files.
+  # Do not prune here — Omarchy sets upgrade.auto_prune = false so running
+  # sessions do not lose binaries underneath them.
+  home.activation.miseInstall = lib.hm.dag.entryAfter [ "linkGeneration" "miseMutableConfig" ] (
+    let
+      miseBin =
+        if config.programs.mise.package == null then
+          "/usr/bin/mise"
+        else
+          lib.getExe config.programs.mise.package;
+    in
+    ''
+      if [ -x ${lib.escapeShellArg miseBin} ]; then
+        PATH="${
+          lib.makeBinPath [
+            pkgs.nodejs_22
+            pkgs.bun
+          ]
+        }:$PATH" \
+          run ${lib.escapeShellArg miseBin} install || echo "mise: install failed, switch again to retry"
+      fi
+    ''
+  );
+
   programs.ghostty = {
     enable = true;
     package = if pkgs.stdenv.hostPlatform.isDarwin then null else pkgs.ghostty;
