@@ -35,6 +35,9 @@
     '';
   };
 
+  # No work skills on this machine.
+  qnm.skills.enable = false;
+
   # Omarchy 4.6.x loads its environment from /usr/share/omarchy/default/bash/.
   # Keep env-bootstrap before HM's interactive return so non-interactive SSH
   # shells still get OMARCHY_PATH and mise shims, then source Nix and Omarchy's
