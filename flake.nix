@@ -158,6 +158,7 @@
             pi-catppuccin.homeManagerModules.default
             ./home.nix
             ./omarchy.nix
+            ./minitx.nix
           ];
           extraSpecialArgs = {
             inherit nixgl;

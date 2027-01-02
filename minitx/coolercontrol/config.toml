@@ -1,0 +1,88 @@
+# CoolerControl configuration for the Mini-ITX box (MSI MPG B650I EDGE WIFI +
+# Ryzen 5 7500F + PNY RTX 4070 SUPER) running Omarchy with Secure Boot enabled.
+#
+# Managed from ~/Developer/qnm/home/minitx/coolercontrol/config.toml.
+# Apply changes to /etc/coolercontrol/ with: minitx-fans apply
+
+[devices]
+d2ebdea8f429bc51544a9b6af0bc8e6bf91b50ad07bd846dd1c798f982f3bd29 = "NVIDIA GeForce RTX 4070 SUPER"
+7b2605565e47189c6582b85d4f9e6fb1eadf79e81d02faa9d31e43b44ca0172c = "AMD Ryzen 5 7500F 6-Core Processor"
+547e218aec19fccc2143f5aa7c88f8cfb54615dc66b9c91797f64a0b9ed3629c = "nct6687"
+
+[legacy690]
+
+[device-settings]
+
+[device-settings.d2ebdea8f429bc51544a9b6af0bc8e6bf91b50ad07bd846dd1c798f982f3bd29]
+fan1 = { profile_uid = "e88d1345-5391-5b83-8dbd-3d457ff2b6f6" }
+fan2 = { profile_uid = "e88d1345-5391-5b83-8dbd-3d457ff2b6f6" }
+
+[[profiles]]
+uid = "0"
+name = "Unmanaged"
+p_type = "Default"
+function = "0"
+
+# Proactive Mini-ITX gaming curve: avoids the 1-29% RTX 40-series stall band,
+# starts gentle airflow at 42 C to prevent small-case heat soak, and hits 100%
+# by 80 C (well below the 84 C target / 90 C max operating temperature).
+[[profiles]]
+uid = "e88d1345-5391-5b83-8dbd-3d457ff2b6f6"
+name = "GPU Mini-ITX Gaming"
+p_type = "Graph"
+function_uid = "d009a57a-f96c-5efd-835b-4712888bddf1"
+speed_profile = [[35.0, 0], [42.0, 30], [55.0, 45], [65.0, 65], [74.0, 85], [80.0, 100]]
+temp_source = { temp_name = "GPU Temp", device_uid = "d2ebdea8f429bc51544a9b6af0bc8e6bf91b50ad07bd846dd1c798f982f3bd29" }
+
+# Quiet desktop curve: zero-RPM up to 48 C, gentle ramp for light load.
+[[profiles]]
+uid = "e87a70ee-3608-57c8-a4c5-670416b38cfc"
+name = "GPU Mini-ITX Quiet"
+p_type = "Graph"
+function_uid = "d009a57a-f96c-5efd-835b-4712888bddf1"
+speed_profile = [[48.0, 0], [52.0, 30], [65.0, 50], [75.0, 75], [82.0, 100]]
+temp_source = { temp_name = "GPU Temp", device_uid = "d2ebdea8f429bc51544a9b6af0bc8e6bf91b50ad07bd846dd1c798f982f3bd29" }
+
+[[functions]]
+uid = "0"
+name = "Default Function"
+f_type = "Identity"
+
+# Fast ramp-up, smooth 2 C / 2 s downward hysteresis to prevent fan hunting.
+[[functions]]
+uid = "d009a57a-f96c-5efd-835b-4712888bddf1"
+name = "Mini-ITX Smooth"
+f_type = "Standard"
+duty_minimum = 2
+duty_maximum = 100
+step_size_min_decreasing = 0
+step_size_max_decreasing = 0
+response_delay = 2
+deviance = 2.0
+only_downward = true
+threshold_hopping = true
+bypass_min_at_extremes = true
+
+[settings]
+apply_on_boot = true
+liquidctl_integration = false
+hide_duplicate_devices = true
+no_init = false
+startup_delay = 2
+thinkpad_full_speed = false
+compress_payload = true
+drivetemp_suspend = false
+poll_rate = 1.0
+tls_enabled = true
+allow_unencrypted = false
+sensors_auto_detect = true
+device_listener_enabled = false
+sensors_conf_enabled = true
+tls_strict = false
+debug_logging = false
+
+# Automatically follow Omarchy's power-profiles-daemon profile.
+[power_profile_modes]
+power-saver = "ca76cd42-ed04-4a6a-86ad-98b438966215"
+balanced = "ca76cd42-ed04-4a6a-86ad-98b438966215"
+performance = "39f1e21e-ebea-4f02-a0eb-477dd0fd7127"
