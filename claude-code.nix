@@ -5,6 +5,7 @@
   ...
 }:
 let
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
   workorg = pkgs.callPackage ./workorg.nix { };
   settingsPath = "${config.programs.claude-code.configDir}/settings.json";
   declared = config.home.file.${settingsPath}.source;
@@ -16,11 +17,11 @@ in
     package = null;
 
     settings = {
-      enabledPlugins = {
+      enabledPlugins = lib.optionalAttrs isDarwin {
         "growth-skills@growth-skills" = true;
         "pstack@pstack-claude" = true;
       };
-      extraKnownMarketplaces = {
+      extraKnownMarketplaces = lib.optionalAttrs isDarwin {
         pstack-claude = {
           source = {
             source = "github";
@@ -44,8 +45,12 @@ in
         "Bash(git stash apply *)"
         "Bash(git worktree remove *)"
         "Bash(pnpm store prune*)"
+      ]
+      ++ lib.optionals isDarwin [
         "Bash(snow *)"
         "Bash(snowsql *)"
+      ]
+      ++ [
         "Read(**/.env)"
         "Read(**/.env.*)"
         "Read(~/.ssh/**)"
@@ -74,6 +79,8 @@ in
           "git push"
           "git push *"
         ];
+      }
+      // lib.optionalAttrs isDarwin {
         network = {
           allowMachLookup = [ "com.apple.trustd.agent" ];
         };
@@ -96,9 +103,17 @@ in
     if [ -f "$target" ] && [ ! -L "$target" ]; then cat "$target" >"$base"; else echo '{}' >"$base"; fi
     [ -f "$previous" ] || echo '{}' >"$previous"
     # If the lookup fails, keep the org from last time, so a locked Keychain
-    # does not remove the settings that name it.
-    org=$(${lib.getExe workorg}) || org=$(${lib.getExe pkgs.jq} -r '.extraKnownMarketplaces."growth-skills".source.repo // "" | split("/")[0] // ""' "$previous")
-    [ -n "$org" ] || echo "workorg: no work org found, leaving it out of the Claude settings" >&2
+    # does not remove the settings that name it. Non-darwin hosts skip work org
+    # settings altogether.
+    ${
+      if isDarwin then
+        ''
+          org=$(${lib.getExe workorg}) || org=$(${lib.getExe pkgs.jq} -r '.extraKnownMarketplaces."growth-skills".source.repo // "" | split("/")[0] // ""' "$previous")
+          [ -n "$org" ] || echo "workorg: no work org found, leaving it out of the Claude settings" >&2
+        ''
+      else
+        ''org=""''
+    }
     full=$(${pkgs.coreutils}/bin/mktemp)
     ${lib.getExe pkgs.jq} --arg org "$org" -f ${./claude-code/add-work-org.jq} ${declared} >"$full"
     merged=$(${pkgs.coreutils}/bin/mktemp)
