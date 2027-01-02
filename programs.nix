@@ -88,13 +88,10 @@
     enableFishIntegration = true;
   };
   # programs.goose-cli.enable = true;
-  # Zed binary comes from the `zed` Homebrew cask (see darwin/base.nix).
-  # Settings/keymap live as plain JSON in this repo and are symlinked into
+  # Zed settings/keymap live as plain JSON in this repo and are symlinked into
   # ~/.config/zed/ via mkOutOfStoreSymlink so Zed can write back to them.
-  home.file = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
-    ".config/zed/settings.json".source =
-      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Developer/qnm/home/zed/settings.json";
-    ".config/zed/keymap.json".source =
-      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Developer/qnm/home/zed/keymap.json";
-  };
+  home.file.".config/zed/settings.json".source =
+    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Developer/qnm/home/zed/settings.json";
+  home.file.".config/zed/keymap.json".source =
+    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Developer/qnm/home/zed/keymap.json";
 }
