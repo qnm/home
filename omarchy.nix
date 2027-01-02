@@ -7,8 +7,8 @@
 }:
 
 {
-  # Desktop prefs carried over from the macOS setup (see darwin/base.nix):
-  # caps lock as control, and content-following ("natural") scrolling.
+  # Desktop prefs for Omarchy: swap caps lock and left control, and
+  # content-following ("natural") scrolling carried over from macOS.
   #
   # `hypr/input.lua` is Omarchy's user-override file: it is loaded after
   # Omarchy's defaults, so only the keys set here change. Taking the file over
@@ -20,8 +20,8 @@
     text = ''
       hl.config({
         input = {
-          -- caps lock -> control (macOS remapCapsLockToControl)
-          kb_options = "ctrl:nocaps",
+          -- swap caps lock and left control
+          kb_options = "ctrl:swapcaps",
 
           -- scroll like content, not like a viewport
           -- (macOS unnaturalscrollwheels)
@@ -34,6 +34,16 @@
       })
     '';
   };
+
+  home.activation.hyprReload = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    runtime_dir="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+    if [ -d "$runtime_dir/hypr" ] && [ -x /usr/bin/hyprctl ]; then
+      sig=$(ls -t "$runtime_dir/hypr" 2>/dev/null | head -n 1 || true)
+      if [ -n "$sig" ]; then
+        XDG_RUNTIME_DIR="$runtime_dir" HYPRLAND_INSTANCE_SIGNATURE="$sig" /usr/bin/hyprctl reload >/dev/null 2>&1 || true
+      fi
+    fi
+  '';
 
   # No work skills on this machine.
   qnm.skills.enable = false;
